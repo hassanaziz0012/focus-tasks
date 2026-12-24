@@ -13,13 +13,11 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import app.focustasks.core.nav.StrictSettingsDest
-import app.focustasks.core.nav.TopLevel
 import app.focustasks.data.db.AppListType
 import app.focustasks.data.settings.StrictPenalty
 import app.focustasks.data.settings.StrictRule
 import app.focustasks.data.settings.StrictSettings
 import app.focustasks.domain.timer.TimerPhase
-import app.focustasks.feature.settings.MoreTags
 import app.focustasks.feature.strict.InstalledApp
 import app.focustasks.feature.strict.StrictNotifier
 import app.focustasks.feature.strict.StrictTags
@@ -84,8 +82,7 @@ class StrictModeE2eTest : E2eTest() {
 
     @Test
     fun rulesAreChosenInTheSettings() {
-        compose.onNodeWithTag(TopLevel.MORE.testTag).performClick()
-        compose.onNodeWithTag(MoreTags.entry(StrictSettingsDest)).performScrollTo().performClick()
+        openFromMore(StrictSettingsDest)
         waitForTag(StrictTags.MASTER)
         compose.onNodeWithTag(StrictTags.rule(StrictRule.STAY_IN_APP)).performScrollTo().performClick()
         waitFor("the setting") { container.settings.settings.value.strict.rules == setOf(StrictRule.STAY_IN_APP) }

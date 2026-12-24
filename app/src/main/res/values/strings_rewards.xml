@@ -30,7 +30,10 @@
     <string name="garden_withered">A plant withered. Start focusing to grow again.</string>
     <string name="garden_waiting">Waiting for you. Tap to collect.</string>
     <string name="garden_collect_all">Collect all (%1$d)</string>
-    <string name="garden_collect_one">Collect %1$d points</string>
+    <plurals name="garden_collect_one">
+        <item quantity="one">Collect %1$d point</item>
+        <item quantity="other">Collect %1$d points</item>
+    </plurals>
     <string name="garden_drop">+%1$d</string>
     <string name="garden_change_plant">Change plant</string>
     <string name="garden_paused">You are not collecting points. What you have grown stays.</string>

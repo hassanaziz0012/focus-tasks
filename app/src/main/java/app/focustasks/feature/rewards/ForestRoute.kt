@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -180,7 +181,7 @@ private fun PendingPoints(pending: List<RewardEntryEntity>, onCollect: (List<Rew
             Text(stringResource(R.string.garden_waiting), style = MaterialTheme.typography.titleSmallEmphasized)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 pending.take(MAX_DROPS).forEach { entry ->
-                    val description = stringResource(R.string.garden_collect_one, entry.points)
+                    val description = pluralStringResource(R.plurals.garden_collect_one, entry.points, entry.points)
                     Button(
                         onClick = { onCollect(listOf(entry)) },
                         shapes = ButtonDefaults.shapes(),

@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -152,7 +153,7 @@ fun HabitEditorScreen(
                         onValueChange = { onChange(form.copy(timesPerWeek = it)) },
                         range = 1..7,
                         label = stringResource(R.string.habit_schedule_weekly),
-                        valueText = stringResource(R.string.habit_times_week, form.timesPerWeek),
+                        valueText = pluralStringResource(R.plurals.habit_times_week, form.timesPerWeek, form.timesPerWeek),
                         modifier = inset,
                     )
                 }

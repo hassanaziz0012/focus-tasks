@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -188,7 +189,7 @@ fun scheduleText(habit: HabitEntity): String {
     val locale = LocalConfiguration.current.locales[0]
     return when (habit.schedule) {
         HabitSchedule.DAILY -> stringResource(R.string.habit_every_day)
-        HabitSchedule.TIMES_PER_WEEK -> stringResource(R.string.habit_times_week, habit.timesPerWeek)
+        HabitSchedule.TIMES_PER_WEEK -> pluralStringResource(R.plurals.habit_times_week, habit.timesPerWeek, habit.timesPerWeek)
         HabitSchedule.WEEKDAYS -> habit.weekdays.days.joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
     }
 }
@@ -249,13 +250,13 @@ private fun TodayCard(habit: HabitEntity, state: HabitDetailUiState, onTap: (Loc
 @Composable
 private fun Stats(habit: HabitEntity, state: HabitDetailUiState, modifier: Modifier) {
     val weekly = habit.schedule == HabitSchedule.TIMES_PER_WEEK
-    val unit = if (weekly) R.string.habit_weeks else R.string.habit_days
+    val unit = if (weekly) R.plurals.habit_weeks else R.plurals.habit_days
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 2) {
         val tile = Modifier.weight(1f)
-        Stat(stringResource(R.string.habit_current_streak), stringResource(unit, state.stats.currentStreak), tile.testTag(HabitTags.STREAK))
-        Stat(stringResource(R.string.habit_best_streak), stringResource(unit, state.stats.bestStreak), tile.testTag(HabitTags.BEST))
+        Stat(stringResource(R.string.habit_current_streak), pluralStringResource(unit, state.stats.currentStreak, state.stats.currentStreak), tile.testTag(HabitTags.STREAK))
+        Stat(stringResource(R.string.habit_best_streak), pluralStringResource(unit, state.stats.bestStreak, state.stats.bestStreak), tile.testTag(HabitTags.BEST))
         Stat(stringResource(R.string.habit_completion), stringResource(R.string.habit_percent, (state.stats.completionRate * 100).roundToInt()), tile)
-        Stat(stringResource(R.string.habit_total), stringResource(R.string.habit_days, state.stats.totalDone), tile.testTag(HabitTags.TOTAL))
+        Stat(stringResource(R.string.habit_total), pluralStringResource(R.plurals.habit_days, state.stats.totalDone, state.stats.totalDone), tile.testTag(HabitTags.TOTAL))
     }
 }
 
@@ -366,7 +367,7 @@ private const val HEAT_WEEKS = 26
 private fun Heatmap(habit: HabitEntity, state: HabitDetailUiState, modifier: Modifier) {
     val start = HabitRules.weekStartOf(state.today, state.weekStart).minusWeeks(HEAT_WEEKS - 1L)
     val done = state.counts.count { (date, count) -> !date.isBefore(start) && count >= habit.targetCount }
-    val description = stringResource(R.string.habit_heatmap_description, done)
+    val description = pluralStringResource(R.plurals.habit_heatmap_description, done, done)
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     val color = Color(habit.color)
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.largeIncreased, modifier = modifier) {

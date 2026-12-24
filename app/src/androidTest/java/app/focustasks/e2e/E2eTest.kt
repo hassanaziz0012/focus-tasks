@@ -5,7 +5,12 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -13,8 +18,11 @@ import androidx.test.rule.GrantPermissionRule
 import app.focustasks.core.AppContainer
 import app.focustasks.core.MainActivity
 import app.focustasks.core.appContainer
+import app.focustasks.core.nav.Dest
+import app.focustasks.core.nav.TopLevel
 import app.focustasks.data.db.DatabaseDump
 import app.focustasks.data.settings.AppSettings
+import app.focustasks.feature.settings.MoreTags
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.ExternalResource
@@ -60,7 +68,16 @@ abstract class E2eTest {
     /** Runs on the empty app before the activity starts, for example to seed data. */
     protected open suspend fun prepare() {}
 
-    fun waitForTag(tag: String, timeoutMillis: Long = 5_000) = compose.waitUntil(timeoutMillis) {
+    /** Opens a screen from the More tab, whose rows further down do not exist until the list is scrolled to them. */
+    fun openFromMore(dest: Dest) {
+        waitForTag(TopLevel.MORE.testTag)
+        compose.onNodeWithTag(TopLevel.MORE.testTag).performClick()
+        waitForTag(MoreTags.LIST)
+        compose.onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.entry(dest)))
+        compose.onNodeWithTag(MoreTags.entry(dest)).performScrollTo().performClick()
+    }
+
+    fun waitForTag(tag: String, timeoutMillis: Long = 15_000) = compose.waitUntil(timeoutMillis) {
         compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     }
 }

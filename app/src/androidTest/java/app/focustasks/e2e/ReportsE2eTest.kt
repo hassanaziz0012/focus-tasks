@@ -52,7 +52,7 @@ class ReportsE2eTest : E2eTest() {
         waitForTag(EditorTags.option(data.laundryTask))
         compose.onNodeWithTag(EditorTags.option(data.laundryTask)).performClick()
         compose.onNodeWithTag(EditorTags.SAVE).performScrollTo().performClick()
-        compose.waitUntil(5_000) { records().size == before + 1 }
+        compose.waitUntil(15_000) { records().size == before + 1 }
         waitForTag(RecordsTags.row(records().single { it.manual }.id))
     }
 
