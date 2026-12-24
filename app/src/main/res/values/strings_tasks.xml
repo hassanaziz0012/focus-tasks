@@ -77,9 +77,6 @@
     <string name="tasks_empty_week_title">A quiet week</string>
     <string name="tasks_estimate">Estimated pomodoros</string>
     <string name="tasks_estimate_help">How many focus sessions will this take?</string>
-    <string name="tasks_exact_alarm_denied">Without it reminders still work, but Android may show them some minutes late.</string>
-    <string name="tasks_exact_alarm_title">Reminders on the minute</string>
-    <string name="tasks_exact_alarm_why">Android only lets apps ring at an exact time when you allow “Alarms &amp; reminders”. The next screen is its settings page.</string>
     <string name="tasks_fix">Fix</string>
     <string name="tasks_focus">Focus</string>
     <string name="tasks_focus_on">Focus on %1$s</string>
@@ -125,9 +122,6 @@
     <string name="tasks_none">None</string>
     <string name="tasks_note">Note</string>
     <string name="tasks_note_hint">Add details, links or ideas</string>
-    <string name="tasks_notification_permission_denied">Without it your reminders are saved, but nothing appears when their time comes.</string>
-    <string name="tasks_notification_permission_title">Let reminders reach you</string>
-    <string name="tasks_notification_permission_why">A reminder is a notification at the time you choose. Android asks for your permission before the app may show any.</string>
     <string name="tasks_now">Now</string>
     <string name="tasks_order_normal">Normal order</string>
     <string name="tasks_order_reversed">Reversed</string>

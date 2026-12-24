@@ -395,7 +395,7 @@ class TasksFlowTest : ScreenTest() {
         tap(TaskDetailTags.reminderPreset(ReminderPreset.MORNING))
         eventually { task(data.reportTask)!!.reminders.size == 1 }
         assertEquals(today.plusDays(2).atTime(9, 0), task(data.reportTask)!!.reminders.single().remindAt)
-        awaitText("Let reminders reach you")
+        awaitText(container.context.getString(app.focustasks.R.string.permission_notifications_why))
         tap(CommonTags.DISMISS)
         await(REMINDER_WARNING_TAG)
     }

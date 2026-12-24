@@ -80,6 +80,8 @@ import app.focustasks.domain.tasks.ReminderPreset
 import app.focustasks.domain.tasks.moved
 import app.focustasks.domain.tasks.reminderPresets
 import app.focustasks.domain.timer.FocusLink
+import app.focustasks.feature.settings.rememberMissingPermissions
+import app.focustasks.feature.settings.rememberPermissionRequester
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -132,7 +134,7 @@ interface TaskDetailCallbacks {
     fun onBack() {}
 }
 
-private enum class DetailPicker { DUE, TIME_MENU, TIME, DURATION, REPEAT, REMINDERS, PROJECT, TAGS, LENGTH_MENU, LENGTH, PERMISSION }
+private enum class DetailPicker { DUE, TIME_MENU, TIME, DURATION, REPEAT, REMINDERS, PROJECT, TAGS, LENGTH_MENU, LENGTH }
 
 @Composable
 fun TaskDetailScreen(state: TaskDetailState, lists: PickerLists, weekStart: DayOfWeek, callbacks: TaskDetailCallbacks) {
@@ -499,9 +501,11 @@ private fun WhenRows(state: TaskDetailState, item: TaskWithDetails, onPick: (Det
         },
     )
     if (item.reminders.isNotEmpty()) {
+        val missing = rememberMissingPermissions(ReminderAccess)
+        val permissions = rememberPermissionRequester()
         ReminderWarning(
-            rememberMissingReminderAccess(),
-            { onPick(DetailPicker.PERMISSION) },
+            missing,
+            { permissions.request(missing) },
             Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
         )
     }
@@ -610,6 +614,7 @@ private fun DetailPickers(
 ) {
     val task = item.task
     val context = LocalContext.current
+    val permissions = rememberPermissionRequester()
     val close = { onPick(null) }
     fun closeAndEdit(transform: (TaskEntity) -> TaskEntity) {
         close()
@@ -637,11 +642,14 @@ private fun DetailPickers(
             onChange = { new ->
                 val added = new.size > item.reminders.size
                 callbacks.onReminders(new)
-                if (added && missingReminderAccess(context).isNotEmpty()) onPick(DetailPicker.PERMISSION)
+                val missing = missingReminderAccess(context)
+                if (added && missing.isNotEmpty()) {
+                    close()
+                    permissions.request(missing)
+                }
             },
             onDismiss = close,
         )
-        DetailPicker.PERMISSION -> ReminderPermissionFlow(close)
         DetailPicker.PROJECT ->
             ProjectPickerSheet(lists.projects, lists.folders, item.project.id, { id -> closeAndEdit { it.copy(projectId = id) } }, close)
         DetailPicker.TAGS -> TagPickerSheet(
