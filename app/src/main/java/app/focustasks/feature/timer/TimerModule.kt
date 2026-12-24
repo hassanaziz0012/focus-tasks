@@ -1,5 +1,6 @@
 package app.focustasks.feature.timer
 
+import android.util.Log
 import app.focustasks.R
 import app.focustasks.core.AppContainer
 import app.focustasks.core.FeatureModule
@@ -26,6 +27,7 @@ import app.focustasks.feature.timer.engine.TimerNotifications
 import app.focustasks.feature.timer.engine.TimerService
 import app.focustasks.feature.timer.engine.TimerSnapshot
 import app.focustasks.feature.timer.floating.FloatingTimer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -255,7 +257,15 @@ class TimerModule(private val container: AppContainer) : FeatureModule {
         private fun later(millis: Long, action: TimerAction): Job = scope.launch {
             delay(millis)
             // In its own coroutine, because performing the action cancels this one.
-            scope.launch { perform(action) }
+            scope.launch {
+                try {
+                    perform(action)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e("FocusTimer", "$action failed", e)
+                }
+            }
         }
 
         override suspend fun configFor(link: FocusLink): TimerConfig {

@@ -14,7 +14,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.focustasks.core.AppContainer
 import app.focustasks.core.AppDispatchers
 import app.focustasks.core.ContainerOverrides
+import app.focustasks.core.InMemoryJsonStore
 import app.focustasks.core.InMemoryJsonStoreFactory
+import app.focustasks.core.JsonStore
 import app.focustasks.core.SystemEvent
 import app.focustasks.core.appContainer
 import app.focustasks.core.notifications.Channels
@@ -37,11 +39,13 @@ import app.focustasks.domain.timer.TimerState
 import app.focustasks.domain.timer.TimerStatus
 import app.focustasks.feature.timer.engine.FocusEngine
 import app.focustasks.feature.timer.engine.TimerAction
+import app.focustasks.feature.timer.engine.TimerActionReceiver
 import app.focustasks.feature.timer.engine.TimerEffects
 import app.focustasks.feature.timer.engine.TimerService
 import app.focustasks.feature.timer.engine.TimerSnapshot
 import app.focustasks.feature.timer.floating.FloatingTimer
 import app.focustasks.testing.FakeTimeSource
+import java.io.IOException
 import java.time.Duration
 import java.time.LocalDateTime
 import kotlinx.coroutines.cancel
@@ -75,7 +79,11 @@ class TimerEngineTest {
     private val timer: FocusController get() = container.focusController
     private val state get() = timer.state.value
     private val notifications = context.getSystemService(NotificationManager::class.java)
-    private val alarms get() = shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms
+
+    /** The timer's own; other features, such as the widgets, have alarms too. */
+    private val alarms
+        get() = shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms
+            .filter { shadowOf(it.operation).savedIntent.component?.className == TimerActionReceiver::class.java.name }
 
     private fun newContainer() = UnconfinedTestDispatcher().let {
         AppContainer(context, ContainerOverrides(time = clock, dispatchers = AppDispatchers(it, it, it), database = { database }, stores = stores))
@@ -632,5 +640,30 @@ class TimerEngineTest {
             }
         }
         assertEquals(TimerStatus.IDLE, observer.states.single().status)
+    }
+
+    @Test
+    fun `a full disk does not stop the timer`() {
+        val memory = InMemoryJsonStore(TimerSnapshot())
+        var full = false
+        val store = object : JsonStore<TimerSnapshot> by memory {
+            override suspend fun update(transform: (TimerSnapshot) -> TimerSnapshot): TimerSnapshot =
+                if (full) throw IOException("No space left") else memory.update(transform)
+        }
+        val effects = NoEffects()
+        val engine = FocusEngine(store, clock, effects, { emptyList() }, container.dispatchers.default, container.appScope)
+        runBlocking {
+            engine.start()
+            full = true
+            clock.advanceMinutes(25)
+            engine.catchUp()
+            engine.awaitDelivered()
+            assertEquals(TimerPhase.SHORT_BREAK, engine.state.value.phase)
+            assertEquals(2, effects.log.size)
+            assertEquals(1, effects.recorded.size)
+            full = false
+            engine.pause()
+            assertEquals(engine.state.value, memory.get().state)
+        }
     }
 }

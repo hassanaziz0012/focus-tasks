@@ -139,7 +139,13 @@ class FocusEngine(
         val next = transition.state
         val toKeep = transition.steps.filter { it.isEnd }
         if (next != old || toKeep.isNotEmpty()) {
-            snapshot = store.update { it.copy(state = next, outbox = it.outbox + toKeep) }
+            snapshot = try {
+                store.update { it.copy(state = next, outbox = it.outbox + toKeep) }
+            } catch (e: java.io.IOException) {
+                // A full disk must not stop the timer. The next change saves the state again.
+                Log.e(TAG, "Could not save the timer", e)
+                snapshot.copy(state = next, outbox = snapshot.outbox + toKeep)
+            }
         }
         mutableState.value = next
         effects.apply(next, startedByUser = command != TimerCommand.PhaseEnded)
