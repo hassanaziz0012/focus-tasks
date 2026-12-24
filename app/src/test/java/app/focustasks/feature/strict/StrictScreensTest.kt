@@ -76,7 +76,7 @@ class StrictScreensTest : ScreenTest() {
     private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
 
     /** Room answers on its own threads. */
-    private fun waitFor(condition: () -> Boolean) = compose.waitUntil(5_000) { condition() }
+    private fun waitFor(condition: () -> Boolean) = compose.waitUntil(5_000) { compose.waitForIdle(); condition() }
 
     private fun waitForState(tag: String, state: ToggleableState) = compose.waitUntil(5_000) {
         compose.onAllNodes(hasTestTag(tag) and SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state))
