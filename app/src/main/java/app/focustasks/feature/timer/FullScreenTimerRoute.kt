@@ -6,8 +6,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,11 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -100,7 +99,8 @@ fun FullScreenTimerScreen(state: TimerUiState, now: TimeStamp, actions: TimerAct
     Box(
         Modifier
             .fillMaxSize()
-            .clickable(remember { MutableInteractionSource() }, indication = null) { controls = !controls }
+            // Not `clickable`: screen readers keep the buttons and need no way to hide them.
+            .pointerInput(Unit) { detectTapGestures { controls = !controls } }
             .safeDrawingPadding()
             .padding(16.dp),
     ) {

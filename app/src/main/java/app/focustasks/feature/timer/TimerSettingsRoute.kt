@@ -136,9 +136,10 @@ private typealias SettingRow = @Composable (RowPosition) -> Unit
 fun TimerSettingsScreen(settings: TimerSettings, onChange: ((TimerSettings) -> TimerSettings) -> Unit, onBack: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<TimerPhase?>(null) }
     AppScaffold(stringResource(R.string.timer_settings_title), onBack = onBack) { padding ->
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.testTag(TimerTags.SETTINGS_LIST).verticalScroll(rememberScrollState()).padding(padding).padding(bottom = 24.dp)
+                Modifier.testTag(TimerTags.SETTINGS_LIST).verticalScroll(rememberScrollState())
+                    .padding(bottom = padding.calculateBottomPadding() + 24.dp)
                     .widthIn(max = ContentMaxWidth),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {

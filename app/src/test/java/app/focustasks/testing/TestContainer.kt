@@ -46,9 +46,14 @@ class TestContainer(
 
 /** What Robolectric starts instead of the real app: `context.appContainer` is on fakes and nothing runs at start. */
 class RobolectricTestApp : FocusTasksApp() {
-    override fun createOverrides(): ContainerOverrides = ContainerOverrides(
-        time = FakeTimeSource(),
-        database = AppDatabase::createInMemory,
-        stores = InMemoryJsonStoreFactory(),
-    )
+    override fun createOverrides(): ContainerOverrides {
+        val clock = FakeTimeSource()
+        return ContainerOverrides(
+            time = clock,
+            database = AppDatabase::createInMemory,
+            stores = InMemoryJsonStoreFactory(),
+            // The real one would cancel the alarms and notifications of the container under test.
+            focusController = FakeFocusController(clock),
+        )
+    }
 }
