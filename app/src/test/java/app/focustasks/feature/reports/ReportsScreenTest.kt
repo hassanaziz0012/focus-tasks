@@ -24,6 +24,7 @@ import app.focustasks.testing.ScreenVariant
 import app.focustasks.testing.TestData
 import app.focustasks.testing.seedTestData
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -31,6 +32,10 @@ private const val MINUTE = 60_000L
 
 class ReportsScreenTest : ScreenTest() {
     private val navigator = RecordingNavigator()
+
+    /** Other tests must not inherit this test's folders. */
+    @After
+    fun cleanUp() = forgetFileProviderPaths()
 
     /** The seed plus a few weeks of history. */
     private fun seed(): TestData = runBlocking {

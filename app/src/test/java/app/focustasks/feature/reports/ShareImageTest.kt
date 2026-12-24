@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -34,6 +35,10 @@ class ShareImageTest {
         footer = "Focus Tasks",
     )
     private val palette = SharePalette(0xFFFFF8F4.toInt(), 0xFFF8ECE2.toInt(), 0xFF211A13.toInt(), 0xFF51453A.toInt(), 0xFF865300.toInt())
+
+    /** Other tests must not inherit this test's folders. */
+    @After
+    fun cleanUp() = forgetFileProviderPaths()
 
     @Test
     fun drawsAndWritesAPicture() {
