@@ -127,10 +127,9 @@ class SoundControllerTest {
     @Test
     fun alarmDucksTheNoiseOfAnAutoStartedPhase() = test(SoundSettings(ambientSound = "rain", ambientDuringBreaks = true)) {
         timer.start()
-        timer.finishPhase()
-        timer.start()
-        assertEquals("rain@0.1", fake.noise.last())
-        assertTrue("starting the next phase does not cut the alarm", sound.alarmSounding.value)
+        timer.finishPhase(thenStart = true)
+        assertEquals("volume@0.1", fake.noise.last())
+        assertTrue("a phase that starts by itself does not cut the alarm", sound.alarmSounding.value)
         fake.finishAlarm()
         assertEquals("volume@0.5", fake.noise.last())
     }

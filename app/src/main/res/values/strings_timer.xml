@@ -27,6 +27,7 @@
     <string name="timer_change_length">Change the length</string>
     <string name="timer_cycle_description">%1$d of %2$d pomodoros until the long break</string>
     <string name="timer_today">Today: %1$s · %2$d done</string>
+    <string name="timer_today_short">Today: %1$s</string>
     <string name="timer_today_none">Nothing yet today</string>
     <string name="timer_full_screen">Full screen</string>
     <string name="timer_exit_full_screen">Leave full screen</string>

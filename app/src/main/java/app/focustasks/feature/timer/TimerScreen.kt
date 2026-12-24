@@ -40,10 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -97,7 +99,9 @@ fun TimerScreen(
     AppScaffold(
         title = stringResource(R.string.timer_title),
         modifier = modifier,
-        subtitle = if (state.todayMillis > 0) {
+        subtitle = if (state.todayMillis > 0 && LocalDensity.current.fontScale > 1.3f) {
+            stringResource(R.string.timer_today_short, durationText(state.todayMillis))
+        } else if (state.todayMillis > 0) {
             stringResource(R.string.timer_today, durationText(state.todayMillis), state.todayPomodoros)
         } else {
             stringResource(R.string.timer_today_none)
@@ -247,9 +251,11 @@ private fun ClockPane(state: TimerUiState, now: TimeStamp, actions: TimerActions
         TimerClock(state.settings.clockStyle, reading, timer.phase, Modifier.fillMaxSize())
         if (editable) {
             // A separate target on top, because the clock announces itself as one text.
+            val description = stringResource(R.string.timer_change_length)
             Box(
                 Modifier.size(200.dp).clip(CircleShape)
-                    .clickable(onClickLabel = stringResource(R.string.timer_change_length)) { editing = true }
+                    .clickable(role = Role.Button) { editing = true }
+                    .semantics { contentDescription = description }
                     .testTag(TimerTags.setting("clock_length")),
             )
         }

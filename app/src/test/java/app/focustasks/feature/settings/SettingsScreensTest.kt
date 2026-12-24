@@ -131,7 +131,11 @@ class SettingsScreensTest : ScreenTest() {
         screenshot("settings_about") { AboutRoute(navigator) }
         screenshot("settings_licenses", listOf(ScreenVariant.PhoneLight)) { LicensesRoute(navigator) }
         screenshot("widgets_config", listOf(ScreenVariant.PhoneLight, ScreenVariant.PhoneDark)) {
-            app.focustasks.feature.widgets.WidgetConfigScreen(emptyList()) {}
+            app.focustasks.feature.widgets.WidgetConfigScreen(
+                listOf("Tasks" to "inbox", "Client work" to "work", "Home" to "home").mapIndexed { index, (name, icon) ->
+                    app.focustasks.data.db.ProjectEntity(id = index + 1L, name = name, color = 0, icon = icon, createdAt = 0)
+                },
+            ) {}
         }
         assertTrue(AboutDest !in opened)
     }

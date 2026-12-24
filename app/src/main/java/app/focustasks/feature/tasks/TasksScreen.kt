@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -61,6 +62,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,6 +83,9 @@ import app.focustasks.domain.tasks.moved
 
 object TasksTags {
     const val HOME = "tasks_home"
+    const val WELCOME = "tasks_welcome"
+    const val WELCOME_ADD = "tasks_welcome_add"
+    const val WELCOME_FOCUS = "tasks_welcome_focus"
     const val SEARCH = "tasks_search"
     const val MENU = "tasks_menu"
     const val NEW_PROJECT = "tasks_new_project"
@@ -100,6 +105,7 @@ object TasksTags {
 interface TasksCallbacks : TaskRowListener {
     fun onOpenList(scope: TaskScope) {}
     fun onAdd() {}
+    fun onTimer() {}
     fun onSearch() {}
     fun onNewProject(folderId: Long? = null) {}
     fun onNewFolder() {}
@@ -187,6 +193,7 @@ private fun Overview(state: TasksState, callbacks: TasksCallbacks, selected: Tas
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxSize().testTag(TasksTags.HOME),
     ) {
+        if (state.newcomer) item(key = "welcome", contentType = "welcome") { WelcomeCard(callbacks) }
         item(key = "today", contentType = "today") { TodayCard(state) { callbacks.onOpenList(TaskScope.Smart(SmartList.TODAY)) } }
         // Beside an open list these would be shown twice.
         if (selected == null) {
@@ -213,6 +220,46 @@ private fun Overview(state: TasksState, callbacks: TasksCallbacks, selected: Tas
         }
         if (state.tags.isNotEmpty()) {
             item(key = "tags", contentType = "tags") { TagChips(state, callbacks) }
+        }
+    }
+}
+
+/** The first thing anybody sees. It goes away with the first task or focus. */
+@Composable
+private fun WelcomeCard(callbacks: TasksCallbacks) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        color = colors.tertiaryContainer,
+        contentColor = colors.onTertiaryContainer,
+        shape = MaterialTheme.shapes.extraLargeIncreased,
+        modifier = Modifier
+            .widthIn(max = ListMaxWidth)
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 4.dp, bottom = 10.dp)
+            .testTag(TasksTags.WELCOME),
+    ) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(
+                stringResource(R.string.tasks_welcome_title),
+                style = MaterialTheme.typography.headlineMediumEmphasized,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.tasks_welcome_text), style = MaterialTheme.typography.bodyLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Button(
+                    onClick = callbacks::onAdd,
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.tertiary, contentColor = colors.onTertiary),
+                    modifier = Modifier.testTag(TasksTags.WELCOME_ADD),
+                ) { Text(stringResource(R.string.tasks_welcome_add)) }
+                TextButton(
+                    onClick = callbacks::onTimer,
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.onTertiaryContainer),
+                    modifier = Modifier.testTag(TasksTags.WELCOME_FOCUS),
+                ) { Text(stringResource(R.string.tasks_welcome_focus)) }
+            }
         }
     }
 }

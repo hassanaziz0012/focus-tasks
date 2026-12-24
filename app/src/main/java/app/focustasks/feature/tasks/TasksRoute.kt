@@ -57,6 +57,7 @@ fun TasksRoute(navigator: Navigator) {
                 if (twoPane) selectedKey = scope.key else navigator.navigate(TaskListDest(scope.key))
             }
             override fun onAdd() = navigator.navigate(QuickAddDest())
+            override fun onTimer() = navigator.navigate(TimerDest)
             override fun onSearch() = navigator.navigate(TaskSearchDest)
             override fun onNewProject(folderId: Long?) = navigator.navigate(ProjectEditorDest(folderId = folderId))
             override fun onNewFolder() = navigator.navigate(FolderEditorDest())

@@ -115,12 +115,19 @@ class FakeFocusController(
     }
 
     /** Ends the active phase as if its time was up. */
-    suspend fun finishPhase() {
+    /** With [thenStart] the next phase is already running when the end is announced, as with the auto-start settings. */
+    suspend fun finishPhase(thenStart: Boolean = false) {
         val old = state.value
         if (!old.isActive) return
         val cycle = if (old.isFocus) old.completedInCycle + 1 else old.completedInCycle
         val next = if (old.isFocus) TimerPhase.SHORT_BREAK else TimerPhase.FOCUS
-        setState(idle(old, next).copy(status = TimerStatus.AWAITING_NEXT, completedInCycle = cycle))
+        val waiting = idle(old, next).copy(status = TimerStatus.AWAITING_NEXT, completedInCycle = cycle)
+        if (thenStart) {
+            mutableState.value = waiting
+            start(next)
+        } else {
+            setState(waiting)
+        }
         emit(
             FocusEvent.Completed(
                 at = time.nowMillis(),

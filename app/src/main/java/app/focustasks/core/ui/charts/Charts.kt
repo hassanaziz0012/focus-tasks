@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -155,7 +156,8 @@ private fun ChartFrame(
     modifier: Modifier,
     plot: @Composable () -> Unit,
 ) {
-    val axisWidth = if (axisLabel == null) 0.dp else 48.dp
+    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
+    val axisWidth = if (axisLabel == null) 0.dp else 60.dp * fontScale
     Column(modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(height)) {
             listOf(1f, 0.5f, 0f).forEach { fraction ->
@@ -175,9 +177,9 @@ private fun ChartFrame(
             Box(Modifier.fillMaxSize().padding(start = axisWidth)) { plot() }
         }
         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = axisWidth, top = 4.dp).clearAndSetSemantics { }) {
-            // Leave labels out until each has at least 28dp.
+            // Leave labels out until each has room.
             val slot = maxWidth / labels.size.coerceAtLeast(1)
-            val every = ceil(28.dp / slot).toInt().coerceAtLeast(1)
+            val every = ceil(28.dp * fontScale / slot).toInt().coerceAtLeast(1)
             labels.forEachIndexed { index, label ->
                 if (index % every == 0) {
                     Text(

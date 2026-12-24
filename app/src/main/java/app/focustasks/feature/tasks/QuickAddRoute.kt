@@ -6,8 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,13 +52,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -183,8 +182,8 @@ fun QuickAddSheet(
         // The dialog's own dimming is behind this.
         Box(
             Modifier.fillMaxSize().testTag(QuickAddTags.SCRIM)
-                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
-                .clearAndSetSemantics { },
+                // Not for TalkBack, which has the back gesture for this.
+                .pointerInput(onDismiss) { detectTapGestures { onDismiss() } },
         )
         val visible = remember { MutableTransitionState(false).apply { targetState = true } }
         AnimatedVisibility(

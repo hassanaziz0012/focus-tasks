@@ -9,6 +9,10 @@
     <string name="tasks_about_duration">about %1$s</string>
     <string name="tasks_add_subtask">Add a subtask</string>
     <string name="tasks_add_tag">Add tag</string>
+    <string name="tasks_welcome_title">What do you want to get done?</string>
+    <string name="tasks_welcome_text">Write down a task, then press play beside it to focus for 25 minutes. Take a short break and go again.</string>
+    <string name="tasks_welcome_add">Add your first task</string>
+    <string name="tasks_welcome_focus">Just focus</string>
     <string name="tasks_add_task">Add task</string>
     <string name="tasks_all_done">All done here.</string>
     <string name="tasks_archive_project">Archive project</string>
