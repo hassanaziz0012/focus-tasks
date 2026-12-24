@@ -1,6 +1,5 @@
 package app.focustasks.feature.update
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import app.focustasks.core.AppPermission
 import app.focustasks.core.nav.Navigator
 import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.components.PermissionExplainerSheet
+import app.focustasks.feature.strict.openOutside
 import kotlinx.coroutines.launch
 
 /** Installed version, manual check, changelog, download and install. */
@@ -76,12 +76,10 @@ fun UpdatesRoute(navigator: Navigator) {
             ifDenied = stringResource(R.string.updates_permission_denied),
             onContinue = {
                 askedSettings = true
-                container.strictModule.guard.excuseLeaving()
+                val guard = container.strictModule.guard
                 val page = AppPermission.INSTALL_UPDATES.settingsIntent(context)
-                try {
-                    context.startActivity(page)
-                } catch (_: ActivityNotFoundException) {
-                    context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                if (!guard.openOutside { context.startActivity(page) }) {
+                    guard.openOutside { context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
                 }
             },
             onDismiss = updater::dismissPermission,

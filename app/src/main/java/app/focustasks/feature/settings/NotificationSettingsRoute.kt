@@ -3,8 +3,6 @@ package app.focustasks.feature.settings
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -43,13 +41,13 @@ import app.focustasks.core.ui.components.AppTimePickerDialog
 import app.focustasks.core.ui.components.BoxRow
 import app.focustasks.core.ui.components.LinkRow
 import app.focustasks.core.ui.components.NumberStepper
-import app.focustasks.core.ui.components.PermissionExplainerSheet
 import app.focustasks.core.ui.components.RowGroup
 import app.focustasks.core.ui.components.RowPosition
 import app.focustasks.core.ui.components.SectionHeader
 import app.focustasks.core.ui.components.SwitchRow
 import app.focustasks.core.ui.timeText
 import app.focustasks.data.settings.NotificationSettings
+import app.focustasks.feature.strict.openOutside
 import kotlinx.coroutines.launch
 
 /** What Android currently allows. */
@@ -95,11 +93,11 @@ fun NotificationSettingsRoute(navigator: Navigator) {
         access = NotificationAccess.read(context)
         onPauseOrDispose {}
     }
-    var explaining by rememberSaveable { mutableStateOf<AppPermission?>(null) }
-    val prompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        access = NotificationAccess.read(context)
-        // After two refusals Android no longer asks; only its settings page helps.
-        if (!granted) context.open(AppPermission.NOTIFICATIONS.settingsIntent(context))
+    val permissions = rememberPermissionRequester()
+    val guard = container.strictModule.guard
+    fun open(intent: Intent) {
+        // Some devices lack a settings page; then nothing happens rather than a crash.
+        guard.openOutside { context.startActivity(intent) }
     }
     NotificationSettingsScreen(
         settings = settings.notifications,
@@ -107,37 +105,17 @@ fun NotificationSettingsRoute(navigator: Navigator) {
         onChange = { transform ->
             container.appScope.launch { container.settings.update { it.copy(notifications = transform(it.notifications)) } }
         },
-        onAllow = { explaining = it },
+        onAllow = { permissions.request(listOf(it)) { access = NotificationAccess.read(context) } },
         onOpenChannel = { channel ->
-            context.open(
+            open(
                 Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                     .putExtra(Settings.EXTRA_CHANNEL_ID, channel),
             )
         },
-        onOpenAll = { context.open(AppPermission.NOTIFICATIONS.settingsIntent(context)) },
+        onOpenAll = { open(AppPermission.NOTIFICATIONS.settingsIntent(context)) },
         onBack = navigator::back,
     )
-    explaining?.let { permission ->
-        val notifications = permission == AppPermission.NOTIFICATIONS
-        PermissionExplainerSheet(
-            icon = if (notifications) R.drawable.ic_notifications else R.drawable.ic_alarm,
-            title = stringResource(if (notifications) R.string.notify_allow_title else R.string.notify_exact_title),
-            why = stringResource(if (notifications) R.string.notify_allow_why else R.string.notify_exact_why),
-            ifDenied = stringResource(if (notifications) R.string.notify_allow_denied else R.string.notify_exact_denied),
-            onContinue = {
-                explaining = null
-                val runtime = permission.runtimePermission
-                if (runtime != null) prompt.launch(runtime) else context.open(permission.settingsIntent(context))
-            },
-            onDismiss = { explaining = null },
-        )
-    }
-}
-
-/** Some devices lack a settings page; then nothing happens rather than a crash. */
-private fun Context.open(intent: Intent) {
-    runCatching { startActivity(intent) }
 }
 
 @Composable

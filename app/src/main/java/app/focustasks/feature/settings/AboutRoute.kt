@@ -31,9 +31,11 @@ import app.focustasks.R
 import app.focustasks.core.nav.LicensesDest
 import app.focustasks.core.nav.Navigator
 import app.focustasks.core.nav.UpdatesDest
+import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.components.AppScaffold
 import app.focustasks.core.ui.components.LinkRow
 import app.focustasks.core.ui.components.RowGroup
+import app.focustasks.feature.strict.openOutside
 
 internal val SourceUrl = "https://github.com/${BuildConfig.UPDATE_REPO}"
 
@@ -41,10 +43,11 @@ internal val SourceUrl = "https://github.com/${BuildConfig.UPDATE_REPO}"
 @Composable
 fun AboutRoute(navigator: Navigator) {
     val uris = LocalUriHandler.current
+    val guard = LocalAppContainer.current.strictModule.guard
     AboutScreen(
         version = BuildConfig.VERSION_NAME,
         // A device without a browser must not crash the app.
-        onSource = { runCatching { uris.openUri(SourceUrl) } },
+        onSource = { guard.openOutside { uris.openUri(SourceUrl) } },
         onUpdates = { navigator.navigate(UpdatesDest) },
         onLicenses = { navigator.navigate(LicensesDest) },
         onBack = navigator::back,

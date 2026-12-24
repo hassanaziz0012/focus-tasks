@@ -3,6 +3,7 @@ package app.focustasks.feature.rewards
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.focustasks.core.AppContainer
+import app.focustasks.core.todayFlow
 import app.focustasks.data.db.PlantEntity
 import app.focustasks.data.db.RewardEntryEntity
 import app.focustasks.data.db.RewardKind
@@ -29,6 +30,8 @@ fun ForestPeriod.range(today: LocalDate, back: Int, weekStart: DayOfWeek): Pair<
 }
 
 data class ForestUiState(
+    /** Whether new points are earned. */
+    val enabled: Boolean = true,
     val level: LevelProgress = LevelProgress.of(0),
     val streak: Int = 0,
     val pending: List<RewardEntryEntity> = emptyList(),
@@ -54,13 +57,14 @@ class ForestViewModel(private val container: AppContainer) : ViewModel() {
         rewards.observeUncollected(),
         rewards.observeLog(2_000),
         rewards.observeForest(),
-        selection,
-    ) { points, pending, log, forest, (period, back) ->
+        combine(selection, container.settings.settings, container.todayFlow(), ::Triple),
+    ) { points, pending, log, forest, (selected, settings, today) ->
+        val (period, back) = selected
         val time = container.time
-        val today = time.today()
-        val weekStart = container.settings.settings.value.general.firstDayOfWeek()
+        val weekStart = settings.general.firstDayOfWeek()
         val (from, to) = period.range(today, back, weekStart)
         ForestUiState(
+            enabled = settings.rewards.enabled,
             level = LevelProgress.of(points),
             streak = RewardRules.currentStreak(log.filter { it.kind == RewardKind.DAILY_USE }.map { it.day }, today),
             pending = pending,
@@ -82,6 +86,13 @@ class ForestViewModel(private val container: AppContainer) : ViewModel() {
 
     fun selectPeriod(period: ForestPeriod) = selection.update { period to 0 }
     fun step(periods: Int) = selection.update { (period, back) -> period to (back + periods).coerceAtLeast(0) }
+
+    fun setEnabled(on: Boolean) {
+        container.appScope.launch {
+            container.settings.update { it.copy(rewards = it.rewards.copy(enabled = on)) }
+            if (on) engine.ensurePlant()
+        }
+    }
 
     fun collect(entries: List<RewardEntryEntity>) {
         // Not in viewModelScope: leaving the screen must not lose a tap.

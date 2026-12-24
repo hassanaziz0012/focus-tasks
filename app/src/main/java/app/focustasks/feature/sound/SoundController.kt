@@ -10,6 +10,7 @@ import app.focustasks.domain.timer.FocusEvent
 import app.focustasks.domain.timer.FocusObserver
 import app.focustasks.domain.timer.TimerPhase
 import app.focustasks.domain.timer.TimerState
+import app.focustasks.domain.timer.TimerStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -78,6 +79,8 @@ class SoundController(
             silenced = false
             focusRetries = 0
         }
+        // The user started the next phase or dismissed it. An automatic start goes from running to running.
+        if (timer.status == TimerStatus.AWAITING_NEXT && state.status != TimerStatus.AWAITING_NEXT) stopAlarm()
         timer = state
         applyNoise()
         applyAnnouncements()

@@ -9,6 +9,10 @@ import app.focustasks.core.SystemEvent
 import app.focustasks.core.nav.HabitsDest
 import app.focustasks.domain.timer.FocusEvent
 import app.focustasks.domain.timer.FocusObserver
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** Habits, their reminders, and check-ins from linked focus time. */
 class HabitsModule(private val container: AppContainer) : FeatureModule {
@@ -34,10 +38,16 @@ class HabitsModule(private val container: AppContainer) : FeatureModule {
         MoreEntry(R.string.habits_title, R.string.habits_summary, R.drawable.ic_repeat, HabitsDest, MoreGroup.EXTRAS, order = 10),
     )
 
-    override suspend fun onAppStart() = reminders.sync()
+    override suspend fun onAppStart() {
+        reminders.sync()
+        // Whether a habit is already done "today" depends on when the day starts.
+        container.appScope.launch {
+            container.settings.settings.map { it.general.dayStartMinutes }.distinctUntilChanged().drop(1).collect { reminders.sync() }
+        }
+    }
 
     override suspend fun onSystemEvent(event: SystemEvent) {
         // A backup restore replaces the habits, so old alarms go first.
-        if (event.name == "BEFORE_RESTORE") reminders.cancelAll() else reminders.sync()
+        if (event == SystemEvent.BEFORE_RESTORE) reminders.cancelAll() else reminders.sync()
     }
 }

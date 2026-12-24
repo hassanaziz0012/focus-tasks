@@ -1,115 +1,47 @@
 package app.focustasks.feature.timer
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import app.focustasks.R
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.focustasks.core.AppPermission
 import app.focustasks.core.ui.LocalAppContainer
-import app.focustasks.core.ui.components.PermissionExplainerSheet
+import app.focustasks.feature.settings.rememberMissingPermissions
+import app.focustasks.feature.settings.rememberPermissionRequester
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class TimerPermissions(
-    val exactAlarms: Boolean,
-    /** Runs its block, the first time only after explaining and asking for notifications. */
-    val beforeFirstStart: (() -> Unit) -> Unit,
-    val askExactAlarms: () -> Unit,
-)
-
+/**
+ * Asks once to show notifications, the first time a session runs, wherever it was started. The timer does not wait for the
+ * answer.
+ */
 @Composable
-fun rememberTimerPermissions(): TimerPermissions {
+fun AskForTimerNotifications(sessionActive: Boolean) {
     val context = LocalContext.current
     val container = LocalAppContainer.current
-    var exactAlarms by remember { mutableStateOf(AppPermission.EXACT_ALARMS.isGranted(context)) }
-    LifecycleResumeEffect(Unit) {
-        exactAlarms = AppPermission.EXACT_ALARMS.isGranted(context)
-        onPauseOrDispose {}
-    }
-
-    var askingFor by remember { mutableStateOf<AppPermission?>(null) }
-    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
-
-    // The timer starts whatever the answer is.
-    fun proceed() {
-        askingFor = null
-        pending?.invoke()
-        pending = null
-    }
-
-    val prompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { proceed() }
-
-    when (askingFor) {
-        AppPermission.NOTIFICATIONS -> PermissionExplainerSheet(
-            icon = R.drawable.ic_notifications,
-            title = stringResource(R.string.timer_notifications_title),
-            why = stringResource(R.string.timer_notifications_why),
-            ifDenied = stringResource(R.string.timer_notifications_denied),
-            onContinue = {
-                askingFor = null
-                val permission = AppPermission.NOTIFICATIONS.runtimePermission
-                if (permission != null) {
-                    prompt.launch(permission)
-                } else {
-                    context.open(AppPermission.NOTIFICATIONS.settingsIntent(context))
-                    proceed()
-                }
-            },
-            onDismiss = { proceed() },
-        )
-
-        AppPermission.EXACT_ALARMS -> PermissionExplainerSheet(
-            icon = R.drawable.ic_alarm,
-            title = stringResource(R.string.timer_alarms_title),
-            why = stringResource(R.string.timer_alarms_why),
-            ifDenied = stringResource(R.string.timer_alarms_denied),
-            onContinue = {
-                askingFor = null
-                context.open(AppPermission.EXACT_ALARMS.settingsIntent(context))
-            },
-            onDismiss = { askingFor = null },
-        )
-
-        else -> Unit
-    }
-
-    return TimerPermissions(
-        exactAlarms = exactAlarms,
-        beforeFirstStart = { start ->
-            if (AppPermission.NOTIFICATIONS.isGranted(context)) {
-                start()
-            } else {
-                container.appScope.launch(container.dispatchers.main) {
-                    val prompts = container.timerModule.prompts
-                    if (prompts.get().notificationsAsked) {
-                        start()
-                    } else {
-                        prompts.update { it.copy(notificationsAsked = true) }
-                        pending = start
-                        askingFor = AppPermission.NOTIFICATIONS
-                    }
-                }
-            }
-        },
-        askExactAlarms = { askingFor = AppPermission.EXACT_ALARMS },
-    )
-}
-
-/** Some devices lack a settings page. */
-internal fun Context.open(intent: Intent) {
-    try {
-        startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        Log.w("FocusTimer", "No such settings page", e)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val permissions = rememberPermissionRequester()
+    LaunchedEffect(sessionActive) {
+        if (!sessionActive || AppPermission.NOTIFICATIONS.isGranted(context)) return@LaunchedEffect
+        val prompts = container.timerModule.prompts
+        if (prompts.get().notificationsAsked) return@LaunchedEffect
+        // Not on a screen that is just being left for the full-screen clock.
+        lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
+        permissions.request(listOf(AppPermission.NOTIFICATIONS)) {
+            // The running session's notification was dropped until now.
+            if (container.focusController.state.value.isActive) container.timerModule.notifications.showOngoing()
+        }
+        container.appScope.launch { prompts.update { it.copy(notificationsAsked = true) } }
     }
 }
+
+/** What to do about alarms that may come late, or null when they are exact. */
+@Composable
+fun rememberAlarmFix(): (() -> Unit)? {
+    val permissions = rememberPermissionRequester()
+    val missing = rememberMissingPermissions(ExactAlarms)
+    return if (missing.isEmpty()) null else ({ permissions.request(missing) })
+}
+
+private val ExactAlarms = listOf(AppPermission.EXACT_ALARMS)

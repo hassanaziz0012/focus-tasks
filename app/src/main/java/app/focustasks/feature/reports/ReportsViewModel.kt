@@ -3,6 +3,7 @@ package app.focustasks.feature.reports
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.focustasks.core.AppContainer
+import app.focustasks.core.todayFlow
 import app.focustasks.data.settings.ReportPeriod
 import app.focustasks.domain.reports.DateRange
 import app.focustasks.domain.reports.GoalProgress
@@ -71,8 +72,12 @@ class ReportsViewModel(private val container: AppContainer) : ViewModel() {
 
     private val inputs = combine(container.observeReportData(), tagTasks, container.goals.observeGoals(), choices, ::Inputs)
 
-    val state: StateFlow<ReportsUiState> = combine(inputs, selection, container.settings.settings) { input, selected, settings ->
-        val today = container.time.today()
+    val state: StateFlow<ReportsUiState> = combine(
+        inputs,
+        selection,
+        container.settings.settings,
+        container.todayFlow(),
+    ) { input, selected, settings, today ->
         val calendar = container.reportCalendar()
         val period = settings.reports.lastPeriod
         val anchor = selected.anchor ?: today

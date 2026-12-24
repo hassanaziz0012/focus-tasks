@@ -243,13 +243,14 @@ class TimerScreenTest : ScreenTest() {
         shadowOf(app).denyPermissions("android.permission.POST_NOTIFICATIONS")
         show { TimerRoute(navigator) }
         tap(TimerTags.START)
-        see("Show the timer in notifications")
-        assertFalse(state.isActive)
-        tap(CommonTags.DISMISS)
         assertTrue(state.isFocusing)
+        see("Notifications")
+        tap(CommonTags.DISMISS)
         runBlocking { timer.stop() }
         tap(TimerTags.START)
         assertTrue(state.isFocusing)
+        compose.waitForIdle()
+        compose.onNodeWithTag(CommonTags.DISMISS).assertDoesNotExist()
     }
 
     @Test
@@ -258,7 +259,7 @@ class TimerScreenTest : ScreenTest() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         show { TimerRoute(navigator) }
         tap(TimerTags.ALARM_WARNING)
-        see("Ring exactly on time")
+        see("Alarms and reminders")
         tap(CommonTags.CONFIRM)
         assertEquals("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", shadowOf(app).nextStartedActivity.action)
     }
@@ -372,7 +373,7 @@ class TimerScreenTest : ScreenTest() {
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false)
         show { TimerSettingsRoute(navigator) }
         compose.onNodeWithText("Floating").performScrollTo().performClick()
-        see("Show the timer over other apps")
+        see("Display over other apps")
         assertFalse(container.settings.settings.value.timer.floatingTimer)
         tap(CommonTags.DISMISS)
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)

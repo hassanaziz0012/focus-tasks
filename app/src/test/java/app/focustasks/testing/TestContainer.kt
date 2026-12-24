@@ -23,6 +23,8 @@ class TestContainer(
     dispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(),
     stores: JsonStoreFactory = InMemoryJsonStoreFactory(),
     updateApiBaseUrl: String = "http://127.0.0.1:1",
+    /** Pass one, together with [clock] and [stores], to start a second "process" on the same data. */
+    database: (Context) -> AppDatabase = AppDatabase::createInMemory,
 ) : AutoCloseable {
     val app: AppContainer
     val timer: FakeFocusController = FakeFocusController(clock, observers = { app.focusObservers })
@@ -33,7 +35,7 @@ class TestContainer(
             overrides = ContainerOverrides(
                 time = clock,
                 dispatchers = AppDispatchers(dispatcher, dispatcher, dispatcher),
-                database = AppDatabase::createInMemory,
+                database = database,
                 stores = stores,
                 focusController = if (fakeTimer) timer else null,
                 updateApiBaseUrl = updateApiBaseUrl,

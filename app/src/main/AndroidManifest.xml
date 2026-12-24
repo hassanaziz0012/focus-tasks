@@ -58,6 +58,20 @@
         <intent>
             <action android:name="android.intent.action.DIAL" />
         </intent>
+        <!-- Strict mode: never block the file picker and share sheet that this app opens -->
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.CREATE_DOCUMENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.CHOOSER" />
+        </intent>
         <!-- Timer: spoken remaining time -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

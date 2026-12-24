@@ -44,12 +44,8 @@
     <string name="general_list_completed">Completed</string>
     <string name="notify_off_title">Notifications are off</string>
     <string name="notify_allow">Allow</string>
-    <string name="notify_allow_title">Allow notifications</string>
-    <string name="notify_allow_why">They tell you when a pomodoro or break ends, and remind you about tasks and habits.</string>
     <string name="notify_allow_denied">Without them the timer still runs, but you see no alerts or reminders.</string>
     <string name="notify_exact_off_title">Exact alarms are off</string>
-    <string name="notify_exact_title">Allow exact alarms</string>
-    <string name="notify_exact_why">They make timers and reminders ring on the minute, even while the phone sleeps.</string>
     <string name="notify_exact_denied">Without them timers and reminders can be several minutes late.</string>
     <string name="notify_daily">Daily reminders</string>
     <string name="notify_plan">Plan your day</string>

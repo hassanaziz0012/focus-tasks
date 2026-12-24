@@ -108,6 +108,8 @@ class StrictMonitor(
         excusedUntil = time.elapsedRealtime() + EXCUSE_MILLIS
     }
 
+    override val isLeavingExcused: Boolean get() = time.elapsedRealtime() < excusedUntil
+
     private suspend fun follow(session: Session, rules: StrictRules) {
         if (!StrictEngine.needsWatching(state, rules, signals(session, watching = false))) {
             // Also decides whether this is a pause of our own, which is watched further.
@@ -161,7 +163,7 @@ class StrictMonitor(
     }
 
     private fun isExcused(visible: Boolean): Boolean {
-        val excused = time.elapsedRealtime() < excusedUntil
+        val excused = isLeavingExcused
         if (excused && !visible) leftWhileExcused = true
         if (excused && visible && leftWhileExcused) excusedUntil = Long.MIN_VALUE
         return excused

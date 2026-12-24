@@ -1,6 +1,5 @@
 package app.focustasks.feature.settings
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
@@ -25,15 +24,30 @@ import app.focustasks.R
 import app.focustasks.core.AppPermission
 import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.components.PermissionExplainerSheet
+import app.focustasks.feature.strict.openOutside
 
 /** Asks for permissions one after the other, each explained first. "Not now" ends the round. */
 @Stable
 class PermissionRequester internal constructor(queue: List<AppPermission>) {
     internal var queue by mutableStateOf(queue)
+        private set
+    private var onFinished: () -> Unit = {}
 
-    /** Also explains permissions that are granted; filter them out when that is not wanted. */
-    fun request(permissions: List<AppPermission>) {
-        queue = permissions
+    /**
+     * Also explains permissions that are granted; filter them out when that is not wanted. [onFinished] runs when the
+     * round is over, whatever the answers were.
+     */
+    fun request(permissions: List<AppPermission>, onFinished: () -> Unit = {}) {
+        this.onFinished = onFinished
+        advance(permissions)
+    }
+
+    internal fun advance(rest: List<AppPermission>) {
+        queue = rest
+        if (rest.isNotEmpty()) return
+        val done = onFinished
+        onFinished = {}
+        done()
     }
 
     internal companion object {
@@ -54,7 +68,7 @@ fun rememberPermissionRequester(): PermissionRequester {
 
     fun finished() {
         val asked = requester.queue.firstOrNull() ?: return
-        requester.queue = if (asked.isGranted(context)) requester.queue.drop(1).filterNot { it.isGranted(context) } else emptyList()
+        requester.advance(if (asked.isGranted(context)) requester.queue.drop(1).filterNot { it.isGranted(context) } else emptyList())
     }
 
     val settings = rememberLauncherForActivityResult(StartActivityForResult()) { finished() }
@@ -68,16 +82,10 @@ fun rememberPermissionRequester(): PermissionRequester {
             permission.settingsIntent(context)
         }
         for (intent in listOf(page, details)) {
-            try {
-                // A trip to the settings is not leaving the app.
-                guard.excuseLeaving()
-                settings.launch(intent)
-                return
-            } catch (_: ActivityNotFoundException) {
-                // Some devices lack the page: try the next one.
-            }
+            // Some devices lack the page: then try the next one.
+            if (guard.openOutside { settings.launch(intent) }) return
         }
-        requester.queue = emptyList()
+        requester.advance(emptyList())
     }
 
     val runtime = rememberLauncherForActivityResult(RequestPermission()) { granted ->
@@ -107,7 +115,7 @@ fun rememberPermissionRequester(): PermissionRequester {
                         runtime.launch(permission)
                     }
                 },
-                onDismiss = { requester.queue = emptyList() },
+                onDismiss = { requester.advance(emptyList()) },
             )
         }
     }

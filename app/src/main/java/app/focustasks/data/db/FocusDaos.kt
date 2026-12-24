@@ -25,17 +25,6 @@ interface SessionDao {
     @Query("SELECT * FROM focus_sessions WHERE taskId = :taskId AND kind = 'FOCUS' ORDER BY startAt DESC")
     fun observeByTask(taskId: Long): Flow<List<FocusSessionEntity>>
 
-    /** Kept focus time of sessions that started in [from, to). */
-    @Query(
-        """
-        SELECT COALESCE(SUM(focusedMillis), 0) AS focusedMillis,
-               COALESCE(SUM(status = 'COMPLETED' AND mode = 'POMODORO'), 0) AS pomodoros
-        FROM focus_sessions
-        WHERE kind = 'FOCUS' AND status != 'ABANDONED' AND startAt >= :from AND startAt < :to
-        """,
-    )
-    fun observeTotals(from: Long, to: Long): Flow<FocusTotals>
-
     @Query("SELECT * FROM focus_sessions WHERE id = :id")
     fun observe(id: Long): Flow<FocusSessionEntity?>
 

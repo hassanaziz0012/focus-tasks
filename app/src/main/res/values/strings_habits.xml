@@ -75,7 +75,4 @@
     <string name="habit_minutes_each">%1$d min each</string>
     <string name="habit_color">Colour</string>
     <string name="habit_icon">Icon</string>
-    <string name="habit_permission_title">Allow reminders</string>
-    <string name="habit_permission_why">Focus Tasks needs permission to show notifications so it can remind you about this habit.</string>
-    <string name="habit_permission_denied">Without it you can still check habits in yourself. No reminders will appear.</string>
 </resources>

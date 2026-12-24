@@ -6,11 +6,13 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import app.focustasks.R
 import app.focustasks.core.nav.Navigator
+import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.components.AppScaffold
 import app.focustasks.core.ui.components.LinkRow
 import app.focustasks.core.ui.components.RowGroup
 import app.focustasks.core.ui.components.RowPosition
 import app.focustasks.core.ui.components.SectionHeader
+import app.focustasks.feature.strict.openOutside
 
 const val APACHE_2 = "Apache License 2.0"
 
@@ -44,7 +46,11 @@ val Assets: List<Asset> = listOf(
 @Composable
 fun LicensesRoute(navigator: Navigator) {
     val uris = LocalUriHandler.current
-    LicensesScreen(onOpen = { runCatching { uris.openUri(it) } }, onBack = navigator::back)
+    val guard = LocalAppContainer.current.strictModule.guard
+    LicensesScreen(
+        onOpen = { guard.openOutside { uris.openUri(it) } },
+        onBack = navigator::back,
+    )
 }
 
 @Composable

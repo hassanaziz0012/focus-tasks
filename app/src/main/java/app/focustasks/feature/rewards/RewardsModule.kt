@@ -3,6 +3,7 @@ package app.focustasks.feature.rewards
 import app.focustasks.R
 import app.focustasks.core.AppContainer
 import app.focustasks.core.FeatureModule
+import app.focustasks.core.SystemEvent
 import app.focustasks.core.MoreEntry
 import app.focustasks.core.MoreGroup
 import app.focustasks.core.nav.ForestDest
@@ -33,6 +34,7 @@ class RewardsModule(private val container: AppContainer) : FeatureModule {
                             fullPomodoro = event.fullPomodoro,
                             label = session?.label().orEmpty(),
                             at = event.at,
+                            startedAt = session?.startAt ?: event.at,
                         )
                     }
 
@@ -54,4 +56,9 @@ class RewardsModule(private val container: AppContainer) : FeatureModule {
     )
 
     override suspend fun onAppStart() = engine.reconcile()
+
+    override suspend fun onSystemEvent(event: SystemEvent) {
+        // The withered plant belongs to the data that was replaced.
+        if (event == SystemEvent.DATA_RESTORED) engine.forgetWithered()
+    }
 }

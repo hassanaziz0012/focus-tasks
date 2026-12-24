@@ -33,6 +33,9 @@
     <string name="garden_collect_one">Collect %1$d points</string>
     <string name="garden_drop">+%1$d</string>
     <string name="garden_change_plant">Change plant</string>
+    <string name="garden_paused">You are not collecting points. What you have grown stays.</string>
+    <string name="garden_enabled">Grow plants</string>
+    <string name="garden_enabled_summary">Earn points for focus, tasks and habits</string>
     <string name="garden_forest">Your forest</string>
     <string name="garden_hint">Each focused minute is a point. Grown plants move into your forest.</string>
     <string name="period_day">Day</string>
