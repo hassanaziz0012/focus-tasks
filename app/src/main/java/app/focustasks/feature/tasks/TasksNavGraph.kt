@@ -1,5 +1,6 @@
 package app.focustasks.feature.tasks
 
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
@@ -14,6 +15,7 @@ import app.focustasks.core.nav.TagsDest
 import app.focustasks.core.nav.TaskDetailDest
 import app.focustasks.core.nav.TaskListDest
 import app.focustasks.core.nav.TaskSearchDest
+import app.focustasks.core.nav.TaskSettingsDest
 import app.focustasks.core.nav.TasksDest
 
 fun NavGraphBuilder.tasksNavGraph(navigator: Navigator) {
@@ -22,9 +24,12 @@ fun NavGraphBuilder.tasksNavGraph(navigator: Navigator) {
     composable<TaskListDest> { TaskListRoute(it.toRoute<TaskListDest>().scope, navigator) }
     composable<TaskDetailDest> { TaskDetailRoute(it.toRoute<TaskDetailDest>().taskId, navigator) }
     composable<TaskSearchDest> { TaskSearchRoute(navigator) }
-    dialog<QuickAddDest> { entry ->
+    // Full width, so that it can sit on the keyboard.
+    dialog<QuickAddDest>(
+        dialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) { entry ->
         val args = entry.toRoute<QuickAddDest>()
-        QuickAddRoute(args.scope, args.date, navigator)
+        QuickAddRoute(args.scope, args.date, navigator, args.startMinute)
     }
     composable<ProjectEditorDest> { entry ->
         val args = entry.toRoute<ProjectEditorDest>()
@@ -32,5 +37,6 @@ fun NavGraphBuilder.tasksNavGraph(navigator: Navigator) {
     }
     composable<FolderEditorDest> { FolderEditorRoute(it.toRoute<FolderEditorDest>().folderId, navigator) }
     composable<TagsDest> { TagsRoute(navigator) }
+    composable<TaskSettingsDest> { TaskSettingsRoute(navigator) }
     composable<ArchivedProjectsDest> { ArchivedProjectsRoute(navigator) }
 }

@@ -14,6 +14,7 @@ import app.focustasks.domain.tasks.Priority
 import app.focustasks.domain.tasks.RecurrenceRule
 import app.focustasks.domain.tasks.SmartList
 import app.focustasks.domain.tasks.TaskScope
+import app.focustasks.domain.tasks.defaultViewPrefs
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -86,7 +87,7 @@ class TaskRepository(
     }
 
     fun observeViewPrefs(scope: TaskScope): Flow<ViewPrefsEntity> =
-        dao.observeViewPrefs(scope.key).map { it ?: ViewPrefsEntity(scope.key) }
+        dao.observeViewPrefs(scope.key).map { it ?: defaultViewPrefs(scope) }
 
     suspend fun setViewPrefs(prefs: ViewPrefsEntity) = dao.setViewPrefs(prefs)
 

@@ -14,11 +14,12 @@ sealed interface TopLevelDest : Dest
 @Serializable data class TaskListDest(val scope: String) : Dest
 @Serializable data class TaskDetailDest(val taskId: Long) : Dest
 @Serializable data object TaskSearchDest : Dest
-@Serializable data class QuickAddDest(val scope: String? = null, val date: String? = null) : Dest
+@Serializable data class QuickAddDest(val scope: String? = null, val date: String? = null, val startMinute: Int? = null) : Dest
 @Serializable data class ProjectEditorDest(val projectId: Long? = null, val folderId: Long? = null) : Dest
 @Serializable data class FolderEditorDest(val folderId: Long? = null) : Dest
 @Serializable data object TagsDest : Dest
 @Serializable data object ArchivedProjectsDest : Dest
+@Serializable data object TaskSettingsDest : Dest
 
 // feature/timer
 @Serializable data object TimerDest : TopLevelDest
