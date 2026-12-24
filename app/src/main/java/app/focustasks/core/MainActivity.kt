@@ -17,6 +17,7 @@ import app.focustasks.core.nav.DeepLink
 import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.theme.FocusTasksTheme
 import app.focustasks.core.ui.theme.isDark
+import app.focustasks.feature.timer.TimerWindowHost
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
@@ -39,7 +40,7 @@ class MainActivity : ComponentActivity() {
             }
             CompositionLocalProvider(LocalAppContainer provides appContainer) {
                 FocusTasksTheme(settings.appearance) {
-                    AppShell(deepLinks = deepLinks.receiveAsFlow())
+                    TimerWindowHost { AppShell(deepLinks = deepLinks.receiveAsFlow()) }
                 }
             }
         }

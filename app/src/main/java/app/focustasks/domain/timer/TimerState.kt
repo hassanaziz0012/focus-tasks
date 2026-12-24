@@ -52,6 +52,11 @@ data class TimerState(
     val link: FocusLink = FocusLink.None,
     /** Pomodoros finished since the last long break. */
     val completedInCycle: Int = 0,
+    /** Both clocks at the moment of pausing, to notice a changed wall clock. Null unless paused. */
+    val pausedAtWall: Long? = null,
+    val pausedAtElapsed: Long? = null,
+    /** When the previous phase ended. After a long gap a new cycle begins. */
+    val lastEndedAt: Long? = null,
 ) {
     val isRunning: Boolean get() = status == TimerStatus.RUNNING
     val isPaused: Boolean get() = status == TimerStatus.PAUSED
@@ -68,7 +73,7 @@ data class TimerState(
         val segmentElapsed = segmentStartElapsed
         if (!isRunning || segmentWall == null || segmentElapsed == null) return accumulatedMillis
         // elapsedRealtime ignores clock changes but restarts at boot; only then fall back to the wall clock.
-        val segment = if (now.bootCount == segmentBootCount) now.elapsed - segmentElapsed else now.wall - segmentWall
+        val segment = if (now.isSameBoot(segmentBootCount, segmentElapsed)) now.elapsed - segmentElapsed else now.wall - segmentWall
         return accumulatedMillis + segment.coerceAtLeast(0)
     }
 
@@ -80,3 +85,6 @@ data class TimerState(
     fun progress(now: TimeStamp): Float? =
         if (targetMillis <= 0) null else (elapsedMillis(now).toFloat() / targetMillis).coerceIn(0f, 1f)
 }
+
+/** Whether [elapsed], read during boot [boot], can be compared with this stamp. A smaller value now means a reboot too. */
+internal fun TimeStamp.isSameBoot(boot: Int, elapsed: Long): Boolean = bootCount == boot && this.elapsed >= elapsed

@@ -1,15 +1,72 @@
 package app.focustasks.feature.timer
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import app.focustasks.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.focustasks.core.nav.AmbientSoundDest
+import app.focustasks.core.nav.FullScreenTimerDest
 import app.focustasks.core.nav.Navigator
-import app.focustasks.core.ui.components.StubScreen
+import app.focustasks.core.nav.StrictSettingsDest
+import app.focustasks.core.nav.TimerSettingsDest
+import app.focustasks.core.ui.appViewModel
 
 /** The timer tab. */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 fun TimerRoute(navigator: Navigator) {
-    // TODO(feature/timer): build this screen.
-    StubScreen(stringResource(R.string.timer_title))
+    val viewModel = appViewModel { TimerViewModel(it) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val permissions = rememberTimerPermissions()
+
+    TimerBackdrop(state.settings.background, Modifier.fillMaxSize()) {
+        TimerScreen(
+            state = state,
+            now = rememberNow(state.timer),
+            alarmsMayBeLate = !permissions.exactAlarms,
+            actions = TimerActions(
+                onStart = {
+                    permissions.beforeFirstStart {
+                        viewModel.start(state.timer.phase)
+                        if (state.settings.fullScreenOnStart && state.timer.isFocus) navigator.navigate(FullScreenTimerDest)
+                    }
+                },
+                onPause = viewModel::pause,
+                onResume = viewModel::resume,
+                onSkip = viewModel::skip,
+                onStop = viewModel::stop,
+                onExtend = viewModel::extend,
+                onMode = viewModel::setMode,
+                onLength = viewModel::setMinutes,
+                onPickTask = { picking = true },
+                onTaskCompleted = viewModel::setTaskCompleted,
+                onFullScreen = { navigator.navigate(FullScreenTimerDest) },
+                onStrict = { navigator.navigate(StrictSettingsDest) },
+                onSound = { navigator.navigate(AmbientSoundDest) },
+                onSettings = { navigator.navigate(TimerSettingsDest) },
+                onFixAlarms = permissions.askExactAlarms,
+            ),
+        )
+    }
+
+    if (picking) {
+        val tasks by viewModel.tasks.collectAsStateWithLifecycle(null)
+        TaskPickerSheet(
+            tasks = tasks,
+            linked = state.timer.link,
+            onPick = {
+                viewModel.link(it)
+                picking = false
+            },
+            onCreate = {
+                viewModel.createAndLink(it)
+                picking = false
+            },
+            onDismiss = { picking = false },
+        )
+    }
 }

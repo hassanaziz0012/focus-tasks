@@ -2,6 +2,7 @@ package app.focustasks.domain.timer
 
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.Serializable
 
 /** Why a phase stopped before its end. Stored by name with the session. */
 enum class StopReason { USER, LEFT_APP, PHONE_LIFTED, BLOCKED_APP }
@@ -19,40 +20,50 @@ sealed interface TimerCommand {
     data class LinkTask(val link: FocusLink) : TimerCommand
     data class SetMode(val mode: TimerMode) : TimerCommand
 
-    /** The target time was reached. Sent by the alarm or by the restore after process death. */
+    /**
+     * Catch up with the clocks: ends the phase if its time is up. Sent by the alarm, after process death or reboot and
+     * when the wall clock was changed. Harmless at any other moment.
+     */
     data object PhaseEnded : TimerCommand
 }
 
 /** Things that happened. [at] is the wall clock time it really happened, which can be in the past after a restore. */
+@Serializable
 sealed interface FocusEvent {
     val at: Long
     val state: TimerState
 
+    @Serializable
     data class Started(override val at: Long, override val state: TimerState) : FocusEvent
+    @Serializable
     data class Paused(override val at: Long, override val state: TimerState) : FocusEvent
+    @Serializable
     data class Resumed(override val at: Long, override val state: TimerState) : FocusEvent
 
     /** The phase reached its target, or a count-up / finished-early focus was kept. [state] is the state before the end. */
+    @Serializable
     data class Completed(
         override val at: Long,
         override val state: TimerState,
         val focusedMillis: Long,
         /** Row id of the recorded session, for focus phases. */
-        val sessionId: Long?,
+        val sessionId: Long? = null,
         /** True when a full pomodoro was completed, false for kept partial or count-up time and for breaks. */
         val fullPomodoro: Boolean,
-        /** Found while restoring: the app was dead when it ended. Do not play an alarm for it. */
+        /** Found out too late (the app or phone was off), or another phase ended since. Do not play an alarm for it. */
         val late: Boolean = false,
     ) : FocusEvent
 
+    @Serializable
     data class Abandoned(
         override val at: Long,
         override val state: TimerState,
         val focusedMillis: Long,
-        val sessionId: Long?,
+        val sessionId: Long? = null,
         val reason: StopReason,
     ) : FocusEvent
 
+    @Serializable
     data class Skipped(override val at: Long, override val state: TimerState) : FocusEvent
 }
 
@@ -66,8 +77,10 @@ interface FocusController {
     suspend fun pause()
     suspend fun resume()
 
-    /** Goes to the next phase without recording a break; for focus use [stop]. */
+    /** Leaves a break, running or waiting, without recording it. Does nothing during focus: use [stop]. */
     suspend fun skip()
+
+    /** Ends the active phase and goes back to idle. Also dismisses a phase that waits to be started. */
     suspend fun stop(keepTime: Boolean = false, reason: StopReason = StopReason.USER)
     suspend fun extend(millis: Long)
     suspend fun linkTask(link: FocusLink)
@@ -83,7 +96,11 @@ interface FocusController {
 /**
  * Reacts to the timer without the timer knowing about it (sound, strict mode, rewards, habits, widgets).
  * Called one at a time on a background dispatcher, after the state was persisted. Keep it quick; an
- * exception is caught and logged and does not stop other observers.
+ * exception is caught and logged and does not stop other observers. Calling the controller from here is fine.
+ *
+ * [onStateChanged] is also called once per process start with the restored state. [FocusEvent.Completed] and
+ * [FocusEvent.Abandoned] are saved with the state and delivered again if the process died before all observers had
+ * them, so make what they cause idempotent (use `runId` or `sessionId`). Other events are not repeated.
  */
 interface FocusObserver {
     suspend fun onStateChanged(state: TimerState) {}

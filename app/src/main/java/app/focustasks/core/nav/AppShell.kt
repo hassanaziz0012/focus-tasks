@@ -75,6 +75,7 @@ import app.focustasks.feature.sound.soundNavGraph
 import app.focustasks.feature.strict.strictNavGraph
 import app.focustasks.feature.tasks.tasksNavGraph
 import app.focustasks.feature.timer.MiniTimerBar
+import app.focustasks.feature.timer.isMiniTimerVisible
 import app.focustasks.feature.timer.timerNavGraph
 import app.focustasks.feature.update.UpdatePromptHost
 import app.focustasks.feature.update.updateNavGraph
@@ -131,6 +132,9 @@ fun AppShell(
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val immersive = current?.hasRoute<FullScreenTimerDest>() == true
     val showBar = !wide && currentTab != null
+    val showMiniTimer = !immersive && currentTab != TopLevel.TIMER
+    // Whatever is lowest on the screen keeps clear of the system's navigation bar.
+    val contentIsLowest = !showBar && !(showMiniTimer && isMiniTimerVisible())
 
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
         Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -139,16 +143,18 @@ fun AppShell(
                 Box(
                     Modifier
                         .weight(1f)
-                        .then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+                        .then(if (contentIsLowest) Modifier else Modifier.consumeWindowInsets(WindowInsets.navigationBars)),
                 ) {
                     AppNavHost(navController, navigator)
                     SnackbarHost(
                         snackbar,
                         Modifier.align(Alignment.BottomCenter).imePadding()
-                            .then(if (showBar) Modifier else Modifier.navigationBarsPadding()),
+                            .then(if (contentIsLowest) Modifier.navigationBarsPadding() else Modifier),
                     )
                 }
-                if (!immersive && currentTab != TopLevel.TIMER) MiniTimerBar(navigator, Modifier.fillMaxWidth())
+                if (showMiniTimer) {
+                    MiniTimerBar(navigator, Modifier.fillMaxWidth().then(if (showBar) Modifier else Modifier.navigationBarsPadding()))
+                }
                 AnimatedVisibility(showBar) {
                     AppBar(tabs, currentTab ?: lastTab) { navigator.navigate(it.dest) }
                 }
