@@ -148,21 +148,21 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 
 ## Widgets
 
-- [ ] W1 (FTD) Task checklist widget for Today or a chosen project; tasks can be completed from it.
-- [ ] W2 (own) Quick-add from the widget.
-- [ ] W3 (FTD) Timer widget showing remaining time with start/pause.
-- [ ] W4 (FTD) Focus statistics widget (today and monthly focus time).
-- [ ] W5 (own) Widgets update promptly after changes in the app and after reboot, and follow light/dark theme.
+- [x] W1 (FTD) Task checklist widget for Today or a chosen project; tasks can be completed from it.
+- [ ] W2 (own) Quick-add from the widget. (button opens quick add; tick once the quick add screen is in)
+- [x] W3 (FTD) Timer widget showing remaining time with start/pause.
+- [x] W4 (FTD) Focus statistics widget (today and monthly focus time).
+- [x] W5 (own) Widgets update promptly after changes in the app and after reboot, and follow light/dark theme.
 
 ## Customisation and theme
 
-- [ ] C1 (FTD) Choose among several colour themes.
+- [x] C1 (FTD) Choose among several colour themes.
 - [ ] C2 (FTD) Choose a timer screen background (original scenic art or gradients).
-- [ ] C3 (FTD) Light, dark and follow-system modes.
-- [ ] C4 (own) Material You dynamic colour toggle on Android 12+.
+- [x] C3 (FTD) Light, dark and follow-system modes.
+- [x] C4 (own) Material You dynamic colour toggle on Android 12+.
 - [ ] C5 (FTD) Choose timer clock style (ring, dots, plain or flip digits).
-- [ ] C6 (own) Settings persist across restarts and updates.
-- [ ] C7 (own) Accessibility: TalkBack labels, large font support, and no colour-only meaning.
+- [x] C6 (own) Settings persist across restarts and updates.
+- [ ] C7 (own) Accessibility: TalkBack labels, large font support, and no colour-only meaning. (widgets and settings screens done; the other screens not audited)
 
 ## Notifications
 
@@ -170,8 +170,8 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 - [ ] N2 (FTD) Pomodoro and break end notifications.
 - [ ] N3 (FTD) Optional warning shortly before a pomodoro ends.
 - [ ] N4 (own) Reminder notifications offer Complete, Snooze and Start focus.
-- [ ] N5 (own) Optional daily plan/review reminder.
-- [ ] N6 (own) Separate notification channels; denied notification or exact-alarm permission is explained in-app.
+- [ ] N5 (own) Optional daily plan/review reminder. (settings done; the notification itself belongs to tasks)
+- [x] N6 (own) Separate notification channels; denied notification or exact-alarm permission is explained in-app.
 
 ## Backup
 

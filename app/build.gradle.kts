@@ -1,4 +1,7 @@
 import java.util.Properties
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
 
 plugins {
     alias(libs.plugins.android.application)
@@ -108,6 +111,25 @@ android {
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/LICENSE*", "/META-INF/NOTICE*")
     }
+}
+
+// The Maven groups of everything in the APK, so that LicensesTest can check the licences screen lists them all.
+tasks.withType<Test>().configureEach {
+    val graph = configurations.named("releaseRuntimeClasspath").flatMap { it.incoming.resolutionResult.rootComponent }
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider {
+            val seen = mutableSetOf<ResolvedComponentResult>()
+            val queue = ArrayDeque(listOf(graph.get()))
+            while (queue.isNotEmpty()) {
+                val component = queue.removeFirst()
+                if (seen.add(component)) {
+                    component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { queue.add(it.selected) }
+                }
+            }
+            val groups = seen.mapNotNull { (it.id as? ModuleComponentIdentifier)?.group }.toSortedSet()
+            listOf("-Druntime.groups=${groups.joinToString(",")}")
+        },
+    )
 }
 
 kotlin {
