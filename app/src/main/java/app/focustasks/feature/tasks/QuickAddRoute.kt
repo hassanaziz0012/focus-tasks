@@ -234,7 +234,7 @@ fun QuickAddSheet(
                             tint = if (priority == Priority.NONE) null else priorityContentColor(priority),
                         ) { picker = QuickAddPicker.PRIORITY }
                         AddChip(
-                            if (estimate == 0) stringResource(R.string.tasks_estimate) else pluralStringResource(R.plurals.tasks_pomodoros, estimate, estimate),
+                            if (estimate == 0) stringResource(R.string.tasks_estimate_short) else pluralStringResource(R.plurals.tasks_pomodoros, estimate, estimate),
                             R.drawable.ic_timer, estimate > 0, QuickAddTags.ESTIMATE,
                         ) { picker = QuickAddPicker.ESTIMATE }
                         AddChip(

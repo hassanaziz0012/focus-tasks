@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -35,6 +36,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** What the list is about: its name, colour and icon. */
 sealed interface ListHeader {
@@ -85,6 +88,7 @@ class TaskListViewModel(private val container: AppContainer, val scope: TaskScop
     /** Null when not selecting; empty while reordering without a selection. */
     val selection: StateFlow<Set<Long>?> = mutableSelection.asStateFlow()
     private var anchor: Long? = null
+    private val prefsLock = Mutex()
 
     private val toggled = MutableStateFlow<Set<Long>>(emptySet())
     private val completedDays = MutableStateFlow(COMPLETED_DAYS)
@@ -178,8 +182,8 @@ class TaskListViewModel(private val container: AppContainer, val scope: TaskScop
 
     fun showOlder() = completedDays.update { it + OLDER_DAYS }
 
-    fun setPrefs(prefs: ViewPrefsEntity) {
-        viewModelScope.launch { tasks.setViewPrefs(prefs) }
+    fun changePrefs(change: (ViewPrefsEntity) -> ViewPrefsEntity) {
+        viewModelScope.launch { prefsLock.withLock { tasks.setViewPrefs(change(tasks.observeViewPrefs(scope).first())) } }
     }
 
     fun reorder(ids: List<Long>) {

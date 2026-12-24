@@ -4,13 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -20,7 +18,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -133,7 +130,7 @@ fun TagsScreen(
     }
     editing?.let { id ->
         val old = tags.orEmpty().firstOrNull { it.tag.id == id }?.tag
-        TagDialog(
+        TagSheet(
             old = old,
             suggestedColor = ProjectColor.suggested(tags.orEmpty().size).argb,
             taken = tags.orEmpty().filter { it.tag.id != id }.map { it.tag.name.lowercase() }.toSet(),
@@ -162,25 +159,21 @@ fun TagsScreen(
 private const val NEW = 0L
 
 @Composable
-private fun TagDialog(old: TagEntity?, suggestedColor: Int, taken: Set<String>, onSave: (String, Int) -> Unit, onDismiss: () -> Unit) {
+private fun TagSheet(old: TagEntity?, suggestedColor: Int, taken: Set<String>, onSave: (String, Int) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
     var color by rememberSaveable { mutableStateOf(old?.color ?: suggestedColor) }
     val clean = name.trim().removePrefix("#").trim()
     val error = if (clean.lowercase() in taken) stringResource(R.string.tasks_tag_exists) else null
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (old == null) R.string.tasks_new_tag else R.string.tasks_edit_tag)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                NameField(name, { name = it }, stringResource(R.string.tasks_name), Modifier.testTag(TagsTags.NAME), error)
-                ColorPicker(color, { color = it })
-            }
-        },
-        confirmButton = {
-            Button({ onSave(clean, color) }, ButtonDefaults.shapes(), Modifier.testTag(CommonTags.CONFIRM), enabled = clean.isNotEmpty() && error == null) {
-                Text(stringResource(R.string.action_save))
-            }
-        },
-        dismissButton = { TextButton(onDismiss, ButtonDefaults.shapes()) { Text(stringResource(R.string.action_cancel)) } },
-    )
+    PickerSheet(stringResource(if (old == null) R.string.tasks_new_tag else R.string.tasks_edit_tag), onDismiss) {
+        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            NameField(name, { name = it }, stringResource(R.string.tasks_name), Modifier.testTag(TagsTags.NAME), error)
+            ColorPicker(color, { color = it })
+            Button(
+                { onSave(clean, color) },
+                ButtonDefaults.shapes(),
+                Modifier.fillMaxWidth().testTag(CommonTags.CONFIRM),
+                enabled = clean.isNotEmpty() && error == null,
+            ) { Text(stringResource(R.string.action_save)) }
+        }
+    }
 }

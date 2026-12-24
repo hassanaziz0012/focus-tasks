@@ -35,7 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,6 +69,7 @@ import app.focustasks.core.nav.TagsDest
 import app.focustasks.core.nav.TaskDetailDest
 import app.focustasks.core.nav.TimerDest
 import app.focustasks.core.ui.LocalAppContainer
+import app.focustasks.core.ui.LocalSnackbar
 import app.focustasks.core.ui.appViewModel
 import app.focustasks.core.ui.components.AppScaffold
 import app.focustasks.core.ui.components.ChoiceGroup
@@ -118,7 +119,8 @@ object TaskListTags {
 /** What the list screen can ask for. */
 interface TaskListCallbacks : TaskRowListener {
     fun onAdd(date: LocalDate? = null) {}
-    fun onPrefs(prefs: ViewPrefsEntity) {}
+    /** Changes the stored preferences, which can be newer than the ones on screen. */
+    fun onPrefs(change: (ViewPrefsEntity) -> ViewPrefsEntity) {}
     fun onReorder(ids: List<Long>) {}
     fun onOlder() {}
     fun onStartSelecting() {}
@@ -154,6 +156,9 @@ fun TaskListPane(scope: TaskScope, navigator: Navigator, onBack: (() -> Unit)?) 
     LaunchedEffect(scope) {
         container.settings.update { it.copy(tasks = it.tasks.copy(lastScope = scope.key)) }
     }
+    // An old "Undo" message would lie on top of the bar with the bulk actions.
+    val snackbar = LocalSnackbar.current
+    LaunchedEffect(selection.isNullOrEmpty()) { if (!selection.isNullOrEmpty()) snackbar.currentSnackbarData?.dismiss() }
     if (state.header == ListHeader.Missing && onBack != null) LaunchedEffect(Unit) { onBack() }
 
     val callbacks = remember(vm, actions, navigator) {
@@ -169,7 +174,7 @@ fun TaskListPane(scope: TaskScope, navigator: Navigator, onBack: (() -> Unit)?) 
             override fun onExpand(id: Long) = vm.toggleFold(id)
             override fun onCheckSubtask(id: Long, completed: Boolean) = actions.setSubtaskCompleted(id, completed)
             override fun onAdd(date: LocalDate?) = navigator.navigate(QuickAddDest(scope.key, date?.toString()))
-            override fun onPrefs(prefs: ViewPrefsEntity) = vm.setPrefs(prefs)
+            override fun onPrefs(change: (ViewPrefsEntity) -> ViewPrefsEntity) = vm.changePrefs(change)
             override fun onReorder(ids: List<Long>) = vm.reorder(ids)
             override fun onOlder() = vm.showOlder()
             override fun onStartSelecting() = vm.startSelecting()
@@ -264,7 +269,7 @@ fun TaskListScreen(
 private val TaskListState.allTasks: List<TaskWithDetails> get() = sections.flatMap { it.tasks } + completed
 
 @Composable
-fun AddButton(modifier: Modifier = Modifier, onClick: () -> Unit) = MediumFloatingActionButton(
+fun AddButton(modifier: Modifier = Modifier, onClick: () -> Unit) = FloatingActionButton(
     onClick = onClick,
     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -410,7 +415,8 @@ private fun TaskListContent(
         if (state.completed.isNotEmpty()) {
             item(key = "header:completed", contentType = "header") {
                 CompletedHeader(state.completed.size, state.prefs.showCompleted, state.scope is TaskScope.Smart, Modifier.animateItem()) {
-                    callbacks.onPrefs(state.prefs.copy(showCompleted = !state.prefs.showCompleted))
+                    val show = !state.prefs.showCompleted
+                    callbacks.onPrefs { it.copy(showCompleted = show) }
                 }
             }
             if (state.prefs.showCompleted) {
@@ -458,24 +464,25 @@ private fun SummaryCard(summary: ListSummary, header: ListHeader?, scope: TaskSc
     ) {
         FlowRow(
             Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            // As wide as they need to be; what does not fit goes to the next line.
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!completedList) {
-                Stat(minutesText(summary.estimatedMinutes), stringResource(R.string.tasks_stat_estimated), Modifier.weight(1f))
-                Stat("${summary.openTasks}", stringResource(R.string.tasks_stat_to_do), Modifier.weight(1f))
+                Stat(minutesText(summary.estimatedMinutes), stringResource(R.string.tasks_stat_estimated))
+                Stat("${summary.openTasks}", stringResource(R.string.tasks_stat_to_do))
             }
             val today = scope is TaskScope.Smart && scope.list in setOf(SmartList.TODAY, SmartList.COMPLETED)
-            Stat(durationText(summary.focusedMillis), stringResource(if (today) R.string.tasks_stat_focused_today else R.string.tasks_stat_focused), Modifier.weight(1f))
-            Stat("${summary.completedTasks}", stringResource(R.string.tasks_stat_completed), Modifier.weight(1f))
+            Stat(durationText(summary.focusedMillis), stringResource(if (today) R.string.tasks_stat_focused_today else R.string.tasks_stat_focused))
+            Stat("${summary.completedTasks}", stringResource(R.string.tasks_stat_completed))
         }
     }
 }
 
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier) {
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        Text(value, style = MaterialTheme.typography.titleLargeEmphasized.tabularDigits(), maxLines = 1, softWrap = false)
+private fun Stat(value: String, label: String) {
+    Column(Modifier.padding(end = 8.dp).semantics(mergeDescendants = true) {}) {
+        Text(value, style = MaterialTheme.typography.titleMediumEmphasized.tabularDigits(), maxLines = 1, softWrap = false)
         Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
     }
 }
@@ -584,26 +591,26 @@ private fun BulkBar(items: List<TaskWithDetails>, lists: PickerLists, today: Loc
 private fun <T, R> List<T>.commonOrNull(value: (T) -> R): R? = map(value).distinct().singleOrNull()
 
 @Composable
-private fun SortSheet(scope: TaskScope, prefs: ViewPrefsEntity, onChange: (ViewPrefsEntity) -> Unit, onDismiss: () -> Unit) =
+private fun SortSheet(scope: TaskScope, prefs: ViewPrefsEntity, onChange: ((ViewPrefsEntity) -> ViewPrefsEntity) -> Unit, onDismiss: () -> Unit) =
     PickerSheet(stringResource(R.string.tasks_sort_and_group), onDismiss) {
         TaskSort.entries.filter { it != TaskSort.PROJECT || scope !is TaskScope.Project }.forEach { sort ->
             PickRow(
                 text = stringResource(sort.label),
-                onClick = { onChange(prefs.copy(sort = sort)) },
+                onClick = { onChange { it.copy(sort = sort) } },
                 icon = sort.icon,
                 selected = prefs.sort == sort,
                 modifier = Modifier.testTag(TaskListTags.sort(sort)),
             )
         }
         Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceGroup(listOf(false, true), prefs.descending, { onChange(prefs.copy(descending = it)) }) {
+            ChoiceGroup(listOf(false, true), prefs.descending, { reversed -> onChange { it.copy(descending = reversed) } }) {
                 stringResource(if (it) R.string.tasks_order_reversed else R.string.tasks_order_normal)
             }
             Text(stringResource(R.string.tasks_group_by), style = MaterialTheme.typography.titleSmallEmphasized)
             ChoiceGroup(
                 TaskGrouping.entries.filter { it != TaskGrouping.PROJECT || scope !is TaskScope.Project },
                 prefs.grouping,
-                { onChange(prefs.copy(grouping = it)) },
+                { grouping -> onChange { it.copy(grouping = grouping) } },
             ) {
                 stringResource(
                     when (it) {

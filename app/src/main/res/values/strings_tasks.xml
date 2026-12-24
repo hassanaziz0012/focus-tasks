@@ -345,4 +345,5 @@
         <item quantity="one">Task rescheduled</item>
         <item quantity="other">%1$d tasks rescheduled</item>
     </plurals>
+    <string name="tasks_estimate_short">Estimate</string>
 </resources>

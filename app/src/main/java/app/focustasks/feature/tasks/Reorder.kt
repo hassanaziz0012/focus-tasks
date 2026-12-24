@@ -151,7 +151,8 @@ fun DragHandle(
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
             .size(48.dp)
-            .semantics {
+            // Its own stop for screen readers, not a part of the row.
+            .semantics(mergeDescendants = true) {
                 contentDescription = description
                 customActions = listOfNotNull(
                     onMoveUp?.let { CustomAccessibilityAction(up) { it(); true } },

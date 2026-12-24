@@ -37,7 +37,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -48,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -59,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.focustasks.R
@@ -204,21 +208,7 @@ private fun CalendarHead(state: CalendarState, callbacks: CalendarCallbacks) {
             },
         )
     }
-    val locale = LocalConfiguration.current.locales[0]
-    Row(Modifier.padding(horizontal = 8.dp).padding(top = 12.dp)) {
-        weekOf(state.today, state.weekStart).forEach { day ->
-            Text(
-                day.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, locale),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                softWrap = false,
-                // The cells say the weekday themselves.
-                modifier = Modifier.weight(1f).clearAndSetSemantics { },
-            )
-        }
-    }
+    CappedText { WeekdayNames(state) }
     if (state.mode == CalendarMode.MONTH) {
         SyncedPager(
             page = CalendarPages.monthPage(state.selected),
@@ -326,8 +316,19 @@ private fun DayCell(day: LocalDate, selected: Boolean, today: Boolean, dimmed: B
     }
 }
 
-private val HourHeight = 72.dp
-private val GutterWidth = 60.dp
+/** The grid cannot grow with text without limit; everything on it is also in the task lists. */
+@Composable
+private fun CappedText(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.5f)), content)
+}
+
+private val HourHeight: Dp
+    @Composable @ReadOnlyComposable
+    get() = 72.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+private val GutterWidth: Dp
+    @Composable @ReadOnlyComposable
+    get() = 60.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
 private const val FIRST_HOUR = 6
 
 private fun LazyListScope.timeline(state: CalendarState, callbacks: CalendarCallbacks) {
@@ -337,13 +338,21 @@ private fun LazyListScope.timeline(state: CalendarState, callbacks: CalendarCall
         taskItems(anytime, model, callbacks, itemModifier = { Modifier.widthIn(max = ListMaxWidth).animateItem() })
     }
     item(key = "timeline_head") {
-        Row(Modifier.widthIn(max = ListMaxWidth).fillMaxWidth().padding(top = 16.dp, start = GutterWidth, end = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(R.string.tasks_planned_column, R.string.tasks_focused_column).forEach {
-                Text(stringResource(it), Modifier.weight(1f), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary)
-            }
+        CappedText { TimelineHead() }
+    }
+    item(key = "timeline") { CappedText { Timeline(state, callbacks) } }
+}
+
+@Composable
+private fun TimelineHead() {
+    Row(
+        Modifier.widthIn(max = ListMaxWidth).fillMaxWidth().padding(top = 16.dp, start = GutterWidth, end = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf(R.string.tasks_planned_column, R.string.tasks_focused_column).forEach {
+            Text(stringResource(it), Modifier.weight(1f), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary)
         }
     }
-    item(key = "timeline") { Timeline(state, callbacks) }
 }
 
 /** Planned tasks beside the focus sessions that really happened. */
@@ -354,9 +363,11 @@ private fun Timeline(state: CalendarState, callbacks: CalendarCallbacks) {
     val firstHour = (state.scheduled.map { it.start } + state.sessions.map { it.start } + listOfNotNull(state.nowMinute))
         .minOfOrNull { it / 60 }?.coerceAtMost(FIRST_HOUR) ?: FIRST_HOUR
     val offset = firstHour * 60
-    fun y(minute: Int): Dp = HourHeight * ((minute - offset) / 60f)
+    val hourHeight = HourHeight
+    val gutter = GutterWidth
+    fun y(minute: Int): Dp = hourHeight * ((minute - offset) / 60f)
     fun clock(minute: Int) = formatTime(context, (minute + state.dayStartMinutes) % (24 * 60))
-    Box(Modifier.widthIn(max = ListMaxWidth).fillMaxWidth().height(HourHeight * (24 - firstHour) + 16.dp).padding(end = 16.dp, top = 8.dp).testTag(CalendarTags.TIMELINE)) {
+    Box(Modifier.widthIn(max = ListMaxWidth).fillMaxWidth().height(hourHeight * (24 - firstHour) + 16.dp).padding(end = 16.dp, top = 8.dp).testTag(CalendarTags.TIMELINE)) {
         (firstHour..23).forEach { hour ->
             Row(Modifier.offset(y = y(hour * 60) - 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -366,17 +377,17 @@ private fun Timeline(state: CalendarState, callbacks: CalendarCallbacks) {
                     textAlign = TextAlign.End,
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.width(GutterWidth).padding(end = 8.dp),
+                    modifier = Modifier.width(gutter).padding(end = 8.dp),
                 )
                 HorizontalDivider()
             }
         }
-        Row(Modifier.fillMaxSize().padding(start = GutterWidth), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxSize().padding(start = gutter), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             BoxWithConstraints(
                 Modifier.weight(1f).fillMaxHeight().pointerInput(state.selected, offset, state.dayStartMinutes) {
                     // For touch only; the add button does the same for everyone else.
                     detectTapGestures { tap ->
-                        val minute = offset + (tap.y / HourHeight.toPx() * 60).toInt() / 30 * 30
+                        val minute = offset + (tap.y / hourHeight.toPx() * 60).toInt() / 30 * 30
                         callbacks.onAdd(state.selected, (minute + state.dayStartMinutes) % (24 * 60))
                     }
                 },
@@ -410,7 +421,7 @@ private fun Timeline(state: CalendarState, callbacks: CalendarCallbacks) {
         }
         state.nowMinute?.let { now ->
             val label = stringResource(R.string.tasks_now)
-            Row(Modifier.offset(y = y(now) - 4.dp).padding(start = GutterWidth - 4.dp).semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.offset(y = y(now) - 4.dp).padding(start = gutter - 4.dp).semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))
                 HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.error)
             }
@@ -461,4 +472,23 @@ private fun BlockSurface(
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.offset(x = lane * placed.lane, y = y).width(lane - 2.dp).height(height - 2.dp).clip(MaterialTheme.shapes.small).then(modifier),
     ) { Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) { content() } }
+}
+
+@Composable
+private fun WeekdayNames(state: CalendarState) {
+    val locale = LocalConfiguration.current.locales[0]
+    Row(Modifier.padding(horizontal = 8.dp).padding(top = 12.dp)) {
+        weekOf(state.today, state.weekStart).forEach { day ->
+            Text(
+                day.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, locale),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                // The cells say the weekday themselves.
+                modifier = Modifier.weight(1f).clearAndSetSemantics { },
+            )
+        }
+    }
 }
