@@ -4,6 +4,9 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.pm.PackageManager
+import android.os.Build
+import android.view.WindowManager
+import android.view.inspector.WindowInspector
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
@@ -154,6 +157,25 @@ class TimerE2eTest : E2eTest() {
         val activity = compose.activity
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressHome()
         compose.waitUntil(10_000) { activity.isInPictureInPictureMode }
+    }
+
+    @Test
+    fun theFloatingTimerShowsOverOtherApps() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        device.executeShellCommand("appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow")
+        fun overlays() = WindowInspector.getGlobalWindowViews().count {
+            (it.layoutParams as? WindowManager.LayoutParams)?.type == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        }
+        runBlocking {
+            container.settings.update { it.copy(timer = it.timer.copy(pomodoroMinutes = 240, floatingTimer = true)) }
+            timer.start()
+        }
+        assertEquals(0, overlays())
+        device.pressHome()
+        compose.waitUntil(10_000) { overlays() == 1 }
+        runBlocking { timer.stop() }
+        compose.waitUntil(10_000) { overlays() == 0 }
     }
 
     @Test

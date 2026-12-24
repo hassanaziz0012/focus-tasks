@@ -8,9 +8,7 @@ import android.os.Build
 import android.os.Looper
 import android.view.WindowManager
 import android.view.inspector.WindowInspector
-import androidx.activity.ComponentActivity
 import androidx.core.app.NotificationCompat
-import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.focustasks.core.AppContainer
@@ -42,10 +40,12 @@ import app.focustasks.feature.timer.engine.TimerAction
 import app.focustasks.feature.timer.engine.TimerEffects
 import app.focustasks.feature.timer.engine.TimerService
 import app.focustasks.feature.timer.engine.TimerSnapshot
+import app.focustasks.feature.timer.floating.FloatingTimer
 import app.focustasks.testing.FakeTimeSource
 import java.time.Duration
 import java.time.LocalDateTime
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
@@ -466,16 +466,19 @@ class TimerEngineTest {
     @Test
     fun `the floating timer is there while the app is not`() {
         ShadowSettings.setCanDrawOverlays(true)
+        // Without onAppStart, because the process lifecycle does not run under Robolectric.
+        killAndRestart(start = false)
+        val onScreen = MutableStateFlow(false)
+        FloatingTimer(container, onScreen).follow()
         settings { it.copy(floatingTimer = true, floatingTimerOpacity = 0.4f) }
         assertTrue(overlays().isEmpty())
         run { timer.start() }
         assertEquals(0.4f, overlays().single().alpha)
         settings { it.copy(floatingTimerOpacity = 0.7f) }
         assertEquals(0.7f, overlays().single().alpha)
-        ActivityScenario.launch(ComponentActivity::class.java).use {
-            assertTrue("hidden inside the app", overlays().isEmpty())
-        }
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        onScreen.value = true
+        assertTrue("hidden inside the app", overlays().isEmpty())
+        onScreen.value = false
         assertEquals("back after leaving", 1, overlays().size)
         run { timer.stop() }
         assertTrue(overlays().isEmpty())

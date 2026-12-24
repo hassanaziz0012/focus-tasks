@@ -30,6 +30,7 @@ import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.theme.FocusTasksTheme
 import app.focustasks.feature.timer.engine.TimerAction
 import kotlin.math.abs
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -40,7 +41,10 @@ import kotlinx.serialization.Serializable
 data class FloatingPosition(val x: Int = 48, val y: Int = 240)
 
 /** The small timer over other apps. Shown while a phase is active and the app is not on screen. */
-class FloatingTimer(private val container: AppContainer) {
+class FloatingTimer(
+    private val container: AppContainer,
+    private val appOnScreen: Flow<Boolean> = ProcessLifecycleOwner.get().lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) },
+) {
     private val context: Context get() = container.context
     private val windows by lazy { context.getSystemService<WindowManager>()!! }
     private val positions by lazy { container.stores.create("floating_timer", FloatingPosition.serializer(), FloatingPosition()) }
@@ -54,7 +58,7 @@ class FloatingTimer(private val container: AppContainer) {
             combine(
                 container.focusController.state.map { it.isActive }.distinctUntilChanged(),
                 container.settings.settings.map { it.timer.floatingTimer to it.timer.floatingTimerOpacity }.distinctUntilChanged(),
-                ProcessLifecycleOwner.get().lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }.distinctUntilChanged(),
+                appOnScreen.distinctUntilChanged(),
             ) { active, (wanted, opacity), onScreen ->
                 if (onScreen) closed = false
                 if (active && wanted && !onScreen) opacity else null
@@ -97,7 +101,8 @@ class FloatingTimer(private val container: AppContainer) {
         val overlay = shown ?: return
         shown = null
         overlay.owner.destroy()
-        windows.removeView(overlay)
+        // Not `removeView`, which leaves the window up until the next frame.
+        windows.removeViewImmediate(overlay)
     }
 
     @SuppressLint("ViewConstructor")

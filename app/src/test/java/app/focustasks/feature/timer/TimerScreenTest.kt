@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import app.focustasks.core.nav.AmbientSoundDest
 import app.focustasks.core.nav.FullScreenTimerDest
 import app.focustasks.core.nav.RecordingNavigator
@@ -319,11 +320,11 @@ class TimerScreenTest : ScreenTest() {
         settings { it.copy(pictureInPicture = true) }
         lateinit var activity: Activity
         show { TimerWindowHost { activity = LocalActivity.current!! } }
-        shadowOf(activity).callOnUserLeaveHint()
+        InstrumentationRegistry.getInstrumentation().callActivityOnUserLeaving(activity)
         assertFalse(activity.isInPictureInPictureMode)
         runBlocking { timer.start() }
         compose.waitForIdle()
-        shadowOf(activity).callOnUserLeaveHint()
+        InstrumentationRegistry.getInstrumentation().callActivityOnUserLeaving(activity)
         assertTrue(activity.isInPictureInPictureMode)
     }
 
