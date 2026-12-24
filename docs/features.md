@@ -185,16 +185,16 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 
 All (own); the original updates through app stores.
 
-- [ ] U1 (own) Check GitHub Releases for a newer version at launch.
-- [ ] U2 (own) Check daily in the background and notify when an update exists.
-- [ ] U3 (own) Manual "Check for updates" and an auto-check toggle; show the current version.
-- [ ] U4 (own) Show version and changelog before downloading; allow Later and Skip this version.
-- [ ] U5 (own) Download the APK with progress, cancel and retry.
-- [ ] U6 (own) Verify the published checksum; refuse and delete on mismatch.
-- [ ] U7 (own) Verify package name, higher version code and the same signing certificate as the installed app before install.
-- [ ] U8 (own) Offline: fail quietly on automatic checks, show a clear message on manual ones.
-- [ ] U9 (own) GitHub rate limit: back off until the reset time and say so on manual checks.
-- [ ] U10 (own) Missing "install unknown apps" permission: explain, open the setting, and resume installing afterwards.
+- [x] U1 (own) Check GitHub Releases for a newer version at launch.
+- [x] U2 (own) Check daily in the background and notify when an update exists.
+- [x] U3 (own) Manual "Check for updates" and an auto-check toggle; show the current version.
+- [x] U4 (own) Show version and changelog before downloading; allow Later and Skip this version.
+- [x] U5 (own) Download the APK with progress, cancel and retry.
+- [x] U6 (own) Verify the published checksum; refuse and delete on mismatch.
+- [x] U7 (own) Verify package name, higher version code and the same signing certificate as the installed app before install.
+- [x] U8 (own) Offline: fail quietly on automatic checks, show a clear message on manual ones.
+- [x] U9 (own) GitHub rate limit: back off until the reset time and say so on manual checks.
+- [x] U10 (own) Missing "install unknown apps" permission: explain, open the setting, and resume installing afterwards.
 
 ## Out of scope
 
