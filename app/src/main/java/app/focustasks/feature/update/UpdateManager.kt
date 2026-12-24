@@ -154,7 +154,7 @@ class UpdateManager(
             }
             val connection = http.get("$apiBaseUrl/repos/$repo/releases/latest", headers)
             try {
-                answer(connection, data)
+                answer(connection)
             } finally {
                 connection.disconnect()
             }
@@ -163,9 +163,8 @@ class UpdateManager(
         }
     }
 
-    private suspend fun answer(connection: HttpURLConnection, data: UpdaterData): UpdateError? {
+    private suspend fun answer(connection: HttpURLConnection): UpdateError? {
         val now = time.nowMillis()
-        val success = data.copy(lastCheckedAt = now, backoffUntil = 0)
         when (val code = connection.responseCode) {
             HttpURLConnection.HTTP_OK -> {
                 val etag = connection.getHeaderField("ETag")
@@ -175,17 +174,16 @@ class UpdateManager(
                     ParsedRelease.NoApk -> return UpdateError.NoApk
                     ParsedRelease.Malformed -> return UpdateError.BadResponse
                 }
-                val sha = data.verifiedSha.takeIf { release == data.release }
-                save(success.copy(etag = etag, release = release, verifiedSha = sha))
+                saveCheck(now) { it.copy(etag = etag, release = release, verifiedSha = it.verifiedSha.takeIf { _ -> release == it.release }) }
             }
-            HttpURLConnection.HTTP_NOT_MODIFIED -> save(success)
+            HttpURLConnection.HTTP_NOT_MODIFIED -> saveCheck(now) { it }
             HttpURLConnection.HTTP_NOT_FOUND -> {
-                save(success.copy(etag = null, release = null, verifiedSha = null))
+                saveCheck(now) { it.copy(etag = null, release = null, verifiedSha = null) }
                 return UpdateError.NotFound
             }
             HttpURLConnection.HTTP_FORBIDDEN, HTTP_TOO_MANY_REQUESTS -> {
                 val until = backoffUntil(connection, now)
-                save(data.copy(backoffUntil = until))
+                save { it.copy(backoffUntil = until) }
                 return UpdateError.RateLimited(until)
             }
             else -> return UpdateError.Server(code)
@@ -202,8 +200,12 @@ class UpdateManager(
         return (retryAfter ?: reset ?: (now + HOUR)).coerceIn(now + MINUTE, now + 24 * HOUR)
     }
 
-    private suspend fun save(data: UpdaterData) {
-        store.update { data }
+    private suspend fun saveCheck(now: Long, change: (UpdaterData) -> UpdaterData) =
+        save { change(it).copy(lastCheckedAt = now, backoffUntil = 0) }
+
+    /** Changes what is stored now: a download or "Later" may have written while GitHub was answering. */
+    private suspend fun save(change: (UpdaterData) -> UpdaterData) {
+        store.update { change(if (it.apiUrl == apiBaseUrl) it else UpdaterData(apiUrl = apiBaseUrl)) }
     }
 
     /** Downloads the known release, continuing a partial file, then verifies it. */
