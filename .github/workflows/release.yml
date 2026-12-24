@@ -57,7 +57,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         if: steps.plan.outputs.release == 'true'
         with:
-          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
+          packages: 'platform-tools platforms;android-37.1 build-tools;37.0.0'
 
       - uses: gradle/actions/setup-gradle@v4
         if: steps.plan.outputs.release == 'true'
