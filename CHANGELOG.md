@@ -6,6 +6,8 @@ All notable changes to Focus Tasks are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - First release of Focus Tasks: an offline task tracker and focus timer for Android.
