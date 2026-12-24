@@ -24,8 +24,7 @@ class TestContainer(
     stores: JsonStoreFactory = InMemoryJsonStoreFactory(),
     updateApiBaseUrl: String = "http://127.0.0.1:1",
 ) : AutoCloseable {
-    lateinit var app: AppContainer
-        private set
+    val app: AppContainer
     val timer: FakeFocusController = FakeFocusController(clock, observers = { app.focusObservers })
 
     init {

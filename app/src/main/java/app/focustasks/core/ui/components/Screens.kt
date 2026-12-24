@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -58,8 +59,8 @@ object CommonTags {
 val ContentMaxWidth = 720.dp
 
 /**
- * The standard screen frame: a flexible top bar that collapses on scroll. Pass [onBack] on every screen that is
- * not on the navigation bar. [content] must apply its padding.
+ * The standard screen frame. Tabs have a one-line bar with a large title; screens with [onBack] have a flexible bar
+ * that collapses on scroll. [content] must apply its padding.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,17 +74,35 @@ fun AppScaffold(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior =
+        if (onBack == null) TopAppBarDefaults.pinnedScrollBehavior() else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val subtitleText: (@Composable () -> Unit)? = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            MediumFlexibleTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-                navigationIcon = { if (onBack != null) BackButton(onBack) },
-                actions = actions,
-                scrollBehavior = scrollBehavior,
-            )
+            if (onBack == null) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    subtitle = subtitleText ?: {},
+                    actions = actions,
+                    scrollBehavior = scrollBehavior,
+                )
+            } else {
+                MediumFlexibleTopAppBar(
+                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    subtitle = subtitleText,
+                    navigationIcon = { BackButton(onBack) },
+                    actions = actions,
+                    scrollBehavior = scrollBehavior,
+                )
+            }
         },
         floatingActionButton = floatingActionButton,
         bottomBar = bottomBar,

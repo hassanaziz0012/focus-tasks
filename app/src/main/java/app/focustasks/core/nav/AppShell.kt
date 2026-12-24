@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -46,10 +47,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -162,7 +166,7 @@ private fun AppBar(tabs: List<TopLevel>, selected: TopLevel, onSelect: (TopLevel
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 icon = { TabIcon(tab, tab == selected) },
-                label = { Text(stringResource(tab.label), maxLines = 1) },
+                label = { TabLabel(tab) },
                 modifier = Modifier.testTag(tab.testTag),
             )
         }
@@ -171,34 +175,49 @@ private fun AppBar(tabs: List<TopLevel>, selected: TopLevel, onSelect: (TopLevel
 
 @Composable
 private fun AppRail(tabs: List<TopLevel>, selected: TopLevel, onSelect: (TopLevel) -> Unit) {
-    val expandedWidth = currentWindowAdaptiveInfoV2().windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val window = currentWindowAdaptiveInfoV2().windowSizeClass
+    // A phone in landscape is wide too, but has no room to spare.
+    val tall = window.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+    val roomy = tall && window.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val state = rememberWideNavigationRailState(
-        if (expandedWidth) WideNavigationRailValue.Expanded else WideNavigationRailValue.Collapsed,
+        if (roomy) WideNavigationRailValue.Expanded else WideNavigationRailValue.Collapsed,
     )
     val expanded = state.targetValue == WideNavigationRailValue.Expanded
     val scope = rememberCoroutineScope()
     WideNavigationRail(
         state = state,
-        header = {
-            IconButton(onClick = { scope.launch { state.toggle() } }, shapes = IconButtonDefaults.shapes()) {
+        header = if (!tall) null else ({
+            IconButton(
+                onClick = { scope.launch { state.toggle() } },
+                shapes = IconButtonDefaults.shapes(),
+                modifier = Modifier.padding(start = 24.dp),
+            ) {
                 Icon(
                     painterResource(if (expanded) R.drawable.ic_menu_open else R.drawable.ic_menu),
                     stringResource(if (expanded) R.string.nav_collapse else R.string.nav_expand),
                 )
             }
-        },
+        }),
     ) {
         tabs.forEach { tab ->
             WideNavigationRailItem(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 icon = { TabIcon(tab, tab == selected) },
-                label = { Text(stringResource(tab.label)) },
+                label = { TabLabel(tab) },
                 railExpanded = expanded,
                 modifier = Modifier.testTag(tab.testTag),
             )
         }
+    }
+}
+
+/** All labels have to fit side by side (or below each other in landscape), so they stop growing at 130%. */
+@Composable
+private fun TabLabel(tab: TopLevel) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+        Text(stringResource(tab.label), maxLines = 1)
     }
 }
 

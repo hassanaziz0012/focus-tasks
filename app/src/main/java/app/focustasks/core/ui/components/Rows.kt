@@ -85,7 +85,7 @@ fun LinkRow(
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = {
             if (value != null) {
-                Text(value, modifier = Modifier.widthIn(max = 160.dp))
+                Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(max = 160.dp))
             } else {
                 Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
             }

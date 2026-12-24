@@ -4,4 +4,12 @@
     <issue id="GradleDependency" severity="ignore" />
     <issue id="NewerVersionAvailable" severity="ignore" />
     <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <!-- targetSdk 36 is a decision, see docs/architecture.md. -->
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- A shared icon set and common strings; release builds strip what nobody uses. -->
+    <issue id="UnusedResources" severity="ignore" />
+    <!-- AAPT does not find an adaptive icon in an unversioned folder. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="**/mipmap-anydpi-v26" />
+    </issue>
 </lint>

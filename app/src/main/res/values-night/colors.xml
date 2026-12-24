@@ -2,5 +2,5 @@
 <!-- Marigold scheme: keep in step with Schemes.kt -->
 <resources>
     <color name="window_background">#17130D</color>
-    <color name="brand">#FFB95A</color>
+    <color name="brand">#FFB875</color>
 </resources>
