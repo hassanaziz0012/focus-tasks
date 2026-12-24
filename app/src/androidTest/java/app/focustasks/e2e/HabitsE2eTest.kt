@@ -7,7 +7,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import androidx.test.espresso.Espresso.closeSoftKeyboard
 import app.focustasks.core.nav.HabitsDest
 import app.focustasks.feature.habits.HabitTags
 import kotlinx.coroutines.flow.first
@@ -34,7 +33,7 @@ class HabitsE2eTest : E2eTest() {
         compose.onNodeWithText("New habit").performClick()
         waitForTag(HabitTags.NAME)
         compose.onNodeWithTag(HabitTags.NAME).performTextInput("Meditate")
-        closeSoftKeyboard()
+        hideKeyboard()
         compose.onNodeWithTag(HabitTags.SAVE).performClick()
 
         waitForTag(HabitTags.check("Meditate"))

@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,6 +24,9 @@ import app.focustasks.core.nav.Dest
 import app.focustasks.core.nav.TopLevel
 import app.focustasks.data.db.DatabaseDump
 import app.focustasks.data.settings.AppSettings
+import app.focustasks.data.settings.UpdateSettings
+import app.focustasks.domain.timer.FocusLink
+import app.focustasks.domain.timer.TimerMode
 import app.focustasks.feature.settings.MoreTags
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -53,7 +58,15 @@ abstract class E2eTest {
                 override fun before() = runBlocking {
                     TestApp.clock.useReal()
                     container.focusController.stop()
-                    container.settings.update { AppSettings() }
+                    container.focusController.setMode(TimerMode.POMODORO)
+                    container.focusController.linkTask(FocusLink.None)
+                    container.timerModule.awaitDelivered()
+                    // No update dialog over other tests; UpdateE2eTest switches the check on.
+                    container.settings.update { AppSettings(update = UpdateSettings(autoCheck = false)) }
+                    container.updateModule.testInstalled = null
+                    container.updateModule.testInstallAllowed = false
+                    container.updateModule.updater.reset()
+                    container.rewardsModule.engine.forgetWithered()
                     val inbox = container.database.dumpDao().dump().projects.filter { it.isInbox }
                     container.database.dumpDao().replaceAll(DatabaseDump(projects = inbox))
                     prepare()
@@ -75,6 +88,15 @@ abstract class E2eTest {
         waitForTag(MoreTags.LIST)
         compose.onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.entry(dest)))
         compose.onNodeWithTag(MoreTags.entry(dest)).performScrollTo().performClick()
+    }
+
+    /** Espresso's own version fails when the keyboard is slow to come or was never there. */
+    fun hideKeyboard() {
+        compose.runOnUiThread {
+            val window = compose.activity.window
+            WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
+        }
+        compose.waitForIdle()
     }
 
     fun waitForTag(tag: String, timeoutMillis: Long = 15_000) = compose.waitUntil(timeoutMillis) {
