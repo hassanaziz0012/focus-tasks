@@ -14,6 +14,8 @@ import app.focustasks.domain.tasks.Priority
 import app.focustasks.domain.tasks.RecurrenceRule
 import app.focustasks.domain.tasks.SmartList
 import app.focustasks.domain.tasks.TaskScope
+import app.focustasks.domain.tasks.defaultViewPrefs
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -43,6 +45,7 @@ data class NewTask(
 class TaskRepository(
     private val db: AppDatabase,
     private val time: TimeSource,
+    private val weekStart: () -> DayOfWeek = { DayOfWeek.MONDAY },
     private val observers: () -> List<TaskObserver>,
 ) {
     private val dao = db.taskDao()
@@ -86,7 +89,7 @@ class TaskRepository(
     }
 
     fun observeViewPrefs(scope: TaskScope): Flow<ViewPrefsEntity> =
-        dao.observeViewPrefs(scope.key).map { it ?: ViewPrefsEntity(scope.key) }
+        dao.observeViewPrefs(scope.key).map { it ?: defaultViewPrefs(scope) }
 
     suspend fun setViewPrefs(prefs: ViewPrefsEntity) = dao.setViewPrefs(prefs)
 
@@ -134,7 +137,7 @@ class TaskRepository(
         val now = time.nowMillis()
         db.withTransaction {
             dao.updateAll(
-                dao.getAll(ids).map { old ->
+                getAll(ids).map { old ->
                     val new = transform(old)
                     new.copy(
                         // The wished day of the month only changes together with the date or the rule.
@@ -176,13 +179,13 @@ class TaskRepository(
     }
 
     suspend fun removeTags(taskIds: Set<Long>, tagIds: Set<Long>) {
-        dao.deleteTagRefs(taskIds, tagIds)
+        db.withTransaction { taskIds.chunked(MAX_IDS).forEach { dao.deleteTagRefs(it, tagIds) } }
         notifyChanged(taskIds)
     }
 
     /** Stores the manual order of the given tasks; others keep theirs. */
     suspend fun reorder(idsInOrder: List<Long>) = db.withTransaction {
-        val slots = dao.getAll(idsInOrder).map { it.sortOrder }.sorted()
+        val slots = getAll(idsInOrder).map { it.sortOrder }.sorted()
         // Equal slots cannot hold an order, so spread them out.
         var previous = Long.MIN_VALUE
         idsInOrder.zip(slots).forEach { (id, slot) ->
@@ -202,7 +205,7 @@ class TaskRepository(
         val now = time.nowMillis()
         val touched = mutableSetOf<Long>()
         val changed = db.withTransaction {
-            dao.getAll(ids).filter { it.isCompleted != completed && it.deletedAt == null }.map { task ->
+            getAll(ids).filter { it.isCompleted != completed && it.deletedAt == null }.map { task ->
                 touched += task.id
                 val updated = if (completed) {
                     task.copy(completedAt = now, updatedAt = now, nextOccurrenceId = createNextOccurrence(task, now))
@@ -229,7 +232,7 @@ class TaskRepository(
     private suspend fun createNextOccurrence(task: TaskEntity, now: Long): Long? {
         val rule = task.recurrence ?: return null
         val due = task.dueDate ?: time.today()
-        val nextDue = rule.nextAfterCompletion(due, time.today()) ?: return null
+        val nextDue = rule.nextAfterCompletion(due, time.today(), weekStart()) ?: return null
         val nextId = dao.insert(
             task.copy(id = 0, dueDate = nextDue, nextOccurrenceId = null, completedAt = null, createdAt = now, updatedAt = now),
         )
@@ -246,12 +249,15 @@ class TaskRepository(
 
     /** Hides the tasks. [restore] undoes it; [purgeDeleted] removes them for good. */
     suspend fun delete(ids: Set<Long>) {
-        dao.setDeleted(ids, time.nowMillis())
-        notifyChanged(ids)
+        setDeleted(ids, time.nowMillis())
     }
 
     suspend fun restore(ids: Set<Long>) {
-        dao.setDeleted(ids, null)
+        setDeleted(ids, null)
+    }
+
+    private suspend fun setDeleted(ids: Set<Long>, at: Long?) {
+        db.withTransaction { ids.chunked(MAX_IDS).forEach { dao.setDeleted(it, at) } }
         notifyChanged(ids)
     }
 
@@ -303,12 +309,17 @@ class TaskRepository(
     suspend fun getReminder(id: Long): TaskReminderEntity? = dao.getReminder(id)
     suspend fun updateReminder(reminder: TaskReminderEntity) = dao.updateReminder(reminder)
 
+    /** Call inside a transaction. */
+    private suspend fun getAll(ids: Collection<Long>): List<TaskEntity> = ids.chunked(MAX_IDS).flatMap { dao.getAll(it) }
+
     private suspend fun notifyChanged(id: Long) = notifyChanged(setOf(id))
     private suspend fun notifyChanged(ids: Set<Long>) = observers().notifyEach { it.onTasksChanged(ids) }
 
     private fun RecurrenceRule.anchored(due: LocalDate?) = if (due == null) this else anchoredTo(due)
 
     companion object {
+        /** SQLite takes 999 values in one statement up to Android 11. Leaves room for a second list. */
+        private const val MAX_IDS = 500
         private const val UNDO_WINDOW_MILLIS = 24 * 60 * 60 * 1000L
 
         // ISO dates compare as text only with four-digit years.

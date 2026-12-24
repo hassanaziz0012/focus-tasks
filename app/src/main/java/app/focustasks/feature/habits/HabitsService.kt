@@ -11,8 +11,6 @@ import app.focustasks.domain.tasks.TaskScope
 import app.focustasks.domain.timer.FocusLink
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
 
 /** What a tap on a habit adds: one, or five minutes. */
 val HabitEntity.step: Int get() = if (unit == MINUTES_UNIT) targetCount.coerceIn(1, 5) else 1
@@ -24,11 +22,6 @@ val HabitEntity.isCheck: Boolean get() = unit != MINUTES_UNIT && targetCount <= 
 class HabitsService(private val container: AppContainer, private val reminders: HabitReminders) {
     private val habits get() = container.habits
     private val millisPerMinute get() = container.overrides.millisPerMinute
-
-    /** Focus runs already credited, so that none counts twice. */
-    private val credited by lazy {
-        container.stores.create("habit_focus_runs", ListSerializer(String.serializer()), emptyList())
-    }
 
     private suspend fun checkIn(habitId: Long, date: LocalDate): HabitCheckInEntity? =
         habits.observeCheckIns(habitId).first().firstOrNull { it.date == date }
@@ -73,15 +66,13 @@ class HabitsService(private val container: AppContainer, private val reminders: 
         reminders.sync()
     }
 
-    /** Adds a kept focus session to every habit that is linked to it. */
+    /** Adds a kept focus session to every habit that is linked to it. Safe to repeat for the same [runKey]. */
     suspend fun onFocus(runKey: String, startAt: Long, focusedMillis: Long, link: FocusLink) {
-        if (runKey in credited.data.first()) return
-        credited.update { (it + runKey).takeLast(REMEMBERED_RUNS) }
         val date = container.time.dayOf(startAt)
         val task = link.taskId?.let { container.tasks.getTask(it) }
         val projectId = task?.task?.projectId ?: link.projectId
         val tags = task?.tags.orEmpty().map { it.id }.toSet()
-        habits.observeActive().first().map { it.habit }.filter { habit ->
+        val before = habits.observeActive().first().map { it.habit }.filter { habit ->
             when (habit.focusLink) {
                 HabitFocusLink.NONE -> false
                 HabitFocusLink.ANY -> true
@@ -89,11 +80,9 @@ class HabitsService(private val container: AppContainer, private val reminders: 
                 HabitFocusLink.TASK -> habit.linkedTaskId != null && habit.linkedTaskId == link.taskId
                 HabitFocusLink.TAG -> habit.linkedTagId in tags
             }
-        }.forEach { habit ->
-            val before = count(habit, date)
-            habits.updateCheckIn(habit.id, date) { it.copy(focusMillis = it.focusMillis + focusedMillis) }
-            afterChange(habit, date, before)
-        }
+        }.associateWith { count(it, date) }
+        habits.creditFocus(runKey, before.keys.map { it.id }, date, focusedMillis)
+        before.forEach { (habit, count) -> afterChange(habit, date, count) }
     }
 
     /** What a focus started from [habit] is credited to. */
@@ -143,9 +132,5 @@ class HabitsService(private val container: AppContainer, private val reminders: 
         habits.delete(habitId)
         reminders.dismiss(habitId)
         reminders.sync()
-    }
-
-    private companion object {
-        const val REMEMBERED_RUNS = 100
     }
 }

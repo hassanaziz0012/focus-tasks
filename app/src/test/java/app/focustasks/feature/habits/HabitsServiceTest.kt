@@ -190,4 +190,23 @@ class HabitsServiceTest {
         val next = app.tasks.observe(TaskScope.Smart(SmartList.TOMORROW)).first()
         assertEquals(listOf("Meditate"), next.map { it.task.title })
     }
+
+    /** Dying halfway is a failing write here; the timer then delivers the same run again. */
+    @Test
+    fun aFocusWhoseCreditFailedCountsOnceWhenDeliveredAgain() = runBlocking {
+        val id = service.save(habit(link = HabitFocusLink.ANY), emptyList())
+        val database = app.database.openHelper.writableDatabase
+        suspend fun deliver() = service.onFocus("run-1", app.time.nowMillis(), 25 * 60_000L, FocusLink.None)
+
+        database.execSQL("CREATE TRIGGER broken BEFORE INSERT ON habit_checkins BEGIN SELECT RAISE(ABORT, 'died'); END")
+        assertTrue(runCatching { deliver() }.isFailure)
+        assertEquals(0, count(id))
+
+        database.execSQL("DROP TRIGGER broken")
+        deliver()
+        assertEquals(1, count(id))
+        deliver()
+        assertEquals(1, count(id))
+        assertEquals(1, habitAwards())
+    }
 }

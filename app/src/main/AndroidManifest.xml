@@ -17,6 +17,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Android 16: the countdown may appear in the status bar -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Sound: vibration, white noise in the background -->
@@ -113,9 +115,23 @@
         </provider>
 
         <!-- region feature/tasks: reminder receivers -->
+        <receiver
+            android:name=".feature.tasks.TaskAlarmReceiver"
+            android:exported="false" />
         <!-- endregion feature/tasks -->
 
         <!-- region feature/timer: foreground service (specialUse), alarm receiver, floating timer -->
+        <service
+            android:name=".feature.timer.engine.TimerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="A pomodoro timer the user starts. It keeps the countdown visible with pause and stop buttons and must end each phase on time. No other type covers a timer, and the time-limited types would stop it." />
+        </service>
+        <receiver
+            android:name=".feature.timer.engine.TimerActionReceiver"
+            android:exported="false" />
         <!-- endregion feature/timer -->
 
         <!-- region feature/sound -->

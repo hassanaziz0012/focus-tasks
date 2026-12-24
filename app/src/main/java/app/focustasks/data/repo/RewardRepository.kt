@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import app.focustasks.core.TimeSource
 import app.focustasks.data.db.AchievementEntity
 import app.focustasks.data.db.AppDatabase
+import app.focustasks.data.db.HandledRunEntity
 import app.focustasks.data.db.PlantEntity
 import app.focustasks.data.db.RewardEntryEntity
 import app.focustasks.data.db.RewardKind
@@ -41,6 +42,14 @@ class RewardRepository(private val db: AppDatabase, private val time: TimeSource
     }
 
     suspend fun plant(plant: PlantEntity): Long = dao.insertPlant(plant)
+
+    /** Adds the withered plant of a given-up run. False when that run already has one. */
+    suspend fun wither(runKey: String, plant: PlantEntity): Boolean = db.withTransaction {
+        val first = db.sessionDao().markHandled(HandledRunEntity("withered:$runKey", time.nowMillis())) != -1L
+        if (first) dao.insertPlant(plant)
+        first
+    }
+
     suspend fun updatePlant(plant: PlantEntity) = dao.updatePlant(plant)
     suspend fun removePlant(id: Long) = dao.deletePlant(id)
 

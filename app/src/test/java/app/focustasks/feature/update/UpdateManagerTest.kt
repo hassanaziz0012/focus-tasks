@@ -420,4 +420,21 @@ class UpdateManagerTest {
         assertEquals(UpdateStage.IDLE, state.stage)
         assertFalse(server.requests.any { it.path.startsWith("/download") })
     }
+
+    @Test
+    fun aSlowCheckKeepsWhatWasSavedMeanwhile() = test {
+        val manager = manager()
+        manager.check(manual = true)
+        latest = {
+            // A download finishes and "Later" is tapped while GitHub is still answering.
+            runBlocking { store.update { it.copy(verifiedSha = checksum, snoozedVersion = "1.1.0", snoozedUntil = 42) } }
+            FakeResponse(release(), headers = mapOf("ETag" to "\"b\""))
+        }
+        manager.check(manual = true)
+        val saved = store.get()
+        assertEquals("\"b\"", saved.etag)
+        assertEquals(checksum, saved.verifiedSha)
+        assertEquals("1.1.0", saved.snoozedVersion)
+        assertEquals(42, saved.snoozedUntil)
+    }
 }

@@ -7,6 +7,7 @@ import app.focustasks.data.db.HabitCheckInEntity
 import app.focustasks.data.db.HabitEntity
 import app.focustasks.data.db.HabitReminderEntity
 import app.focustasks.data.db.HabitWithReminders
+import app.focustasks.data.db.HandledRunEntity
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
@@ -40,6 +41,12 @@ class HabitRepository(private val db: AppDatabase, private val time: TimeSource)
 
     suspend fun reorder(idsInOrder: List<Long>) = db.withTransaction {
         idsInOrder.forEachIndexed { index, id -> dao.setSortOrder(id, index + 1L) }
+    }
+
+    /** Adds the focus time of one run to a day of all [habitIds], or to none. Repeating a run changes nothing. */
+    suspend fun creditFocus(runKey: String, habitIds: Collection<Long>, date: LocalDate, focusedMillis: Long) = db.withTransaction {
+        if (db.sessionDao().markHandled(HandledRunEntity("habits:$runKey", time.nowMillis())) == -1L) return@withTransaction
+        habitIds.forEach { id -> updateCheckIn(id, date) { it.copy(focusMillis = it.focusMillis + focusedMillis) } }
     }
 
     /** Edits one day, starting from an empty check-in. A day without count, focus and note loses its row. */

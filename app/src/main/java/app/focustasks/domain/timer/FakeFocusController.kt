@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * In-memory controller for tests, previews and until the real engine exists. It keeps no records, arms no
+ * In-memory controller for tests and previews; the real one is `FocusEngine`. It keeps no records, arms no
  * alarm and never finishes a phase by itself: call [finishPhase]. [state] can also be set directly.
  */
 class FakeFocusController(
@@ -82,12 +82,14 @@ class FakeFocusController(
 
     override suspend fun skip() {
         val old = state.value
-        setState(idle(old, if (old.isFocus) TimerPhase.SHORT_BREAK else TimerPhase.FOCUS))
+        if (old.isFocus) return
+        setState(idle(old, TimerPhase.FOCUS))
         emit(FocusEvent.Skipped(time.nowMillis(), old))
     }
 
     override suspend fun stop(keepTime: Boolean, reason: StopReason) {
         val old = state.value
+        if (old.status == TimerStatus.AWAITING_NEXT) setState(idle(old, TimerPhase.FOCUS))
         if (!old.isActive) return
         val now = time.stamp()
         val focused = old.elapsedMillis(now)

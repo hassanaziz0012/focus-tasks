@@ -58,10 +58,10 @@ class BackupScreenTest : ScreenTest() {
         runBlocking { container.database.dumpDao().replaceAll(container.database.dumpDao().dump().let { it.copy(tasks = emptyList(), subtasks = emptyList(), taskTags = emptyList(), focusSessions = emptyList()) }) }
 
         viewModel.open(Uri.fromFile(file))
-        compose.waitUntil(5_000) { viewModel.state.value.confirm != null }
+        compose.waitUntil(5_000) { compose.waitForIdle(); viewModel.state.value.confirm != null }
         compose.onNodeWithText("Replace everything?").assertIsDisplayed()
         compose.onNodeWithTag(CommonTags.CONFIRM).performClick()
-        compose.waitUntil(5_000) { viewModel.state.value.message == BackupMessage.RESTORED }
+        compose.waitUntil(5_000) { compose.waitForIdle(); viewModel.state.value.message == BackupMessage.RESTORED }
 
         assertEquals(4, runBlocking { container.database.dumpDao().dump().tasks.size })
         compose.onNodeWithTag(BackupTags.MESSAGE).assertIsDisplayed()

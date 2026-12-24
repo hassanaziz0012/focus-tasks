@@ -75,6 +75,14 @@ data class FocusSessionEntity(
         get() = kind == TimerPhase.FOCUS && mode == TimerMode.POMODORO && status == SessionStatus.COMPLETED
 }
 
+/**
+ * A focus run that something was already done for, so that an event the timer delivers twice counts once.
+ * [key] is "consumer:runId". Written in the same transaction as what it guards.
+ */
+@Serializable
+@Entity(tableName = "handled_runs")
+data class HandledRunEntity(@PrimaryKey val key: String, val handledAt: Long)
+
 enum class GoalMetric { FOCUS_MINUTES, POMODOROS, TASKS }
 
 enum class GoalPeriod { DAY, WEEK, MONTH }

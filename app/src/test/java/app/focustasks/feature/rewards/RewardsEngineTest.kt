@@ -1,14 +1,17 @@
 package app.focustasks.feature.rewards
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.focustasks.data.db.FocusSessionEntity
 import app.focustasks.data.db.GoalMetric
 import app.focustasks.data.db.GoalPeriod
 import app.focustasks.data.db.RewardKind
 import app.focustasks.data.repo.NewTask
 import app.focustasks.domain.rewards.Species
+import app.focustasks.domain.timer.FocusEvent
 import app.focustasks.domain.timer.FocusLink
 import app.focustasks.domain.timer.StopReason
 import app.focustasks.domain.timer.TimerPhase
+import app.focustasks.domain.timer.TimerState
 import app.focustasks.testing.TestContainer
 import java.time.Duration
 import kotlinx.coroutines.flow.first
@@ -20,7 +23,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import androidx.test.ext.junit.runners.AndroidJUnit4
 
 @RunWith(AndroidJUnit4::class)
 class RewardsEngineTest {
@@ -175,5 +177,17 @@ class RewardsEngineTest {
         app.settings.update { it.copy(rewards = it.rewards.copy(enabled = false)) }
         focus(20)
         assertTrue(log().isEmpty())
+    }
+
+    /** The timer delivers it again when the process died before everybody had it. */
+    @Test
+    fun anAbandonedFocusDeliveredTwiceWithersOnePlant() = runBlocking {
+        val observer = app.rewardsModule.focusObservers.single()
+        val event = FocusEvent.Abandoned(app.time.nowMillis(), TimerState(runId = "run-1"), 5 * 60_000L, reason = StopReason.USER)
+        observer.onEvent(event)
+        observer.onEvent(event)
+        assertEquals(1, forest().size)
+        observer.onEvent(event.copy(state = TimerState(runId = "run-2")))
+        assertEquals(2, forest().size)
     }
 }
