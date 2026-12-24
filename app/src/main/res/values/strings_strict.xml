@@ -3,4 +3,91 @@
     <string name="strict_settings_title">Strict mode</string>
     <string name="strict_apps_title">Apps</string>
     <string name="strict_settings_summary">Keep distractions out while you focus</string>
+
+    <!-- Settings -->
+    <string name="strict_on_title">Strict mode is on</string>
+    <string name="strict_off_title">Strict mode is off</string>
+    <string name="strict_on_text">Rules apply while a pomodoro runs, never in breaks.</string>
+    <string name="strict_off_text">Turn it on to make distractions harder.</string>
+    <string name="strict_section_rules">During focus</string>
+    <string name="strict_rule_block">Block apps</string>
+    <string name="strict_rule_block_summary">Cover the apps that distract you</string>
+    <string name="strict_rule_flip">Flip phone</string>
+    <string name="strict_rule_flip_summary">Focus only counts while the phone lies face down. Uses a little more battery.</string>
+    <string name="strict_rule_stay">Stay in the app</string>
+    <string name="strict_rule_stay_summary">Leaving Focus Tasks breaks your focus. Turning the screen off is fine.</string>
+    <string name="strict_no_sensor">This phone has no motion sensor</string>
+    <string name="strict_choose_apps">Choose apps</string>
+    <plurals name="strict_apps_blocked">
+        <item quantity="one">%1$d app blocked</item>
+        <item quantity="other">%1$d apps blocked</item>
+    </plurals>
+    <plurals name="strict_apps_allowed">
+        <item quantity="one">%1$d app allowed</item>
+        <item quantity="other">%1$d apps allowed</item>
+    </plurals>
+    <string name="strict_section_slip">When you slip</string>
+    <string name="strict_penalty_warn">Warn</string>
+    <string name="strict_penalty_pause">Pause</string>
+    <string name="strict_penalty_fail">Fail</string>
+    <string name="strict_penalty_warn_text">You get a reminder. The timer keeps running.</string>
+    <string name="strict_penalty_pause_text">After the countdown the timer pauses. In flip mode it goes on when you put the phone back.</string>
+    <string name="strict_penalty_fail_text">After the countdown the pomodoro ends and does not count.</string>
+    <string name="strict_grace">Time to come back</string>
+    <string name="strict_grace_text">You are always warned first.</string>
+    <string name="strict_seconds">%1$d s</string>
+    <string name="strict_section_safe">Always possible</string>
+    <string name="strict_safe_text">Calls, alarms, your home screen, the clock and the phone\'s settings always work. You can end your focus at any time, also from the blocking screen and from every warning.</string>
+
+    <!-- Missing permissions -->
+    <string name="strict_missing_usage">Apps are not blocked yet. Allow usage access to turn it on.</string>
+    <string name="strict_missing_overlay">The blocking screen can\'t appear. You only get a warning and the countdown.</string>
+    <string name="strict_missing_notifications">Warnings can\'t be shown. Your phone only vibrates.</string>
+
+    <!-- App list -->
+    <string name="strict_type_block">Block these</string>
+    <string name="strict_type_allow">Allow only these</string>
+    <string name="strict_type_block_text">The apps you pick are blocked while you focus.</string>
+    <string name="strict_type_allow_text">Everything else is blocked while you focus. Phone, clock, settings and home screen always work.</string>
+    <string name="strict_apps_search">Search apps</string>
+    <string name="strict_select_all">Select all</string>
+    <string name="strict_apps_none">No apps found</string>
+    <string name="strict_apps_none_text">Apps that are never blocked, like Phone and Settings, are not on this list.</string>
+    <string name="strict_this_app">This app</string>
+
+    <!-- Timer screen -->
+    <string name="strict_chip_off">Strict mode off</string>
+    <string name="strict_chip_on">Strict mode on</string>
+    <string name="strict_chip_block">Apps blocked</string>
+    <string name="strict_chip_flip_on">Flip phone</string>
+    <string name="strict_chip_stay">Stay in the app</string>
+    <string name="strict_chip_flip">Turn the phone over</string>
+    <string name="strict_chip_back">Come back</string>
+    <string name="strict_chip_countdown">%1$s · %2$d s</string>
+    <string name="strict_all_settings">All strict mode settings</string>
+
+    <!-- Warnings -->
+    <string name="strict_warn_blocked">%1$s is blocked while you focus</string>
+    <string name="strict_warn_flip">Put your phone face down</string>
+    <string name="strict_warn_left">Come back to your focus</string>
+    <string name="strict_warn_text_warn">Your timer is still running.</string>
+    <string name="strict_warn_text_pause">The timer pauses when the countdown ends.</string>
+    <string name="strict_warn_text_fail">Your pomodoro fails when the countdown ends.</string>
+    <string name="strict_failed_title">Pomodoro failed</string>
+    <string name="strict_paused_title">Timer paused</string>
+    <string name="strict_outcome_blocked">You kept using a blocked app.</string>
+    <string name="strict_outcome_flip">Your phone was not face down.</string>
+    <string name="strict_outcome_left">You were out of the app for too long.</string>
+
+    <!-- Blocking screen -->
+    <string name="strict_block_title">%1$s can wait</string>
+    <string name="strict_block_text">You have %1$s of focus left.</string>
+    <string name="strict_block_text_up">You have been focusing for %1$s.</string>
+    <string name="strict_back_to_focus">Back to focus</string>
+    <string name="strict_home">Home screen</string>
+    <string name="strict_phone">Make a call</string>
+    <string name="strict_end_focus">End focus</string>
+    <string name="strict_end_title">End your focus?</string>
+    <string name="strict_end_text">This pomodoro will not count. All apps open again.</string>
+    <string name="strict_keep_focusing">Keep focusing</string>
 </resources>
