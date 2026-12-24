@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours of the widget picker previews. -->
+<resources>
+    <color name="widget_preview_background">#19120B</color>
+    <color name="widget_preview_row">#31281E</color>
+    <color name="widget_preview_text">#EFE0CF</color>
+    <color name="widget_preview_accent">#FFB86C</color>
+    <color name="widget_preview_on_accent">#4A2800</color>
+</resources>
