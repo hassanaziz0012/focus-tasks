@@ -55,6 +55,7 @@ abstract class E2eTest {
             },
         )
         .around(compose)
+        .around(FailureScreenshot())
 
     /** Runs on the empty app before the activity starts, for example to seed data. */
     protected open suspend fun prepare() {}
