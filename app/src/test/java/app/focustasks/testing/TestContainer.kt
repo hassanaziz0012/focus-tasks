@@ -50,5 +50,6 @@ class RobolectricTestApp : FocusTasksApp() {
         time = FakeTimeSource(),
         database = AppDatabase::createInMemory,
         stores = InMemoryJsonStoreFactory(),
+        updateApiBaseUrl = "http://127.0.0.1:1",
     )
 }

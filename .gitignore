@@ -23,7 +23,9 @@ local.properties
 *.pfx
 *.pem
 keystore.properties
-signing/
+signing/*
+# The public certificate fingerprint is committed, so releases can be checked against it.
+!signing/cert-sha256.txt
 
 # Agents
 .claude/worktrees/
