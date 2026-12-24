@@ -20,6 +20,7 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -161,7 +162,7 @@ private const val NEW = 0L
 @Composable
 private fun TagSheet(old: TagEntity?, suggestedColor: Int, taken: Set<String>, onSave: (String, Int) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
-    var color by rememberSaveable { mutableStateOf(old?.color ?: suggestedColor) }
+    var color by rememberSaveable { mutableIntStateOf(old?.color ?: suggestedColor) }
     val clean = name.trim().removePrefix("#").trim()
     val error = if (clean.lowercase() in taken) stringResource(R.string.tasks_tag_exists) else null
     PickerSheet(stringResource(if (old == null) R.string.tasks_new_tag else R.string.tasks_edit_tag), onDismiss) {

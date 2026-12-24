@@ -9,55 +9,55 @@ Offline Android clone of the features of Focus To-Do (SuperElement). Tick an ite
 
 ## Tasks
 
-- [ ] T1 (FTD) Quick-add a task by title from any task list; it takes that view's project or due date.
-- [ ] T2 (FTD) Edit a task's title and project from a task detail screen.
-- [ ] T3 (FTD) Complete a task with its checkbox and un-complete it again.
-- [ ] T4 (own) Delete a task with confirmation or undo.
-- [ ] T5 (FTD) Add, rename, complete and delete subtasks; the parent row shows done/total and can expand or collapse.
-- [ ] T6 (FTD) Start a timer on a subtask; its time also counts toward the parent.
-- [ ] T7 (FTD) Add a multi-line note; rows with a note show an indicator.
-- [ ] T8 (FTD) Set priority None, Low, Medium or High, shown by colour on the checkbox.
-- [ ] T9 (FTD) Set a due date (Today, Tomorrow, or a date picker) and clear it; overdue dates are highlighted.
-- [ ] T10 (FTD) Set a reminder date and time on a task (see N1).
-- [ ] T11 (FTD) Repeat daily, weekly, monthly or yearly; completing creates the next occurrence with due date and reminder advanced.
-- [ ] T12 (own) Repeat every N days/weeks/months/years, on weekdays only, or on chosen weekdays.
-- [ ] T13 (FTD) Create tags with colours, assign several to a task, and see them as `#tag` on rows.
-- [ ] T14 (own) Rename, recolour and delete tags; view all tasks with a tag.
-- [ ] T15 (FTD) Set an estimated pomodoro count per task.
-- [ ] T16 (FTD) Completed pomodoros are counted per task and shown against the estimate.
-- [ ] T17 (FTD) Give a task its own pomodoro length, overriding the global one.
-- [ ] T18 (FTD) Search tasks by title, note, subtask and tag.
-- [ ] T19 (FTD) Sort a list by due date, priority, creation date, title or project; the choice persists per view.
-- [ ] T20 (own) Reorder tasks by drag and drop in manual sort.
-- [ ] T21 (FTD) Bulk edit: select several tasks, then complete, delete, move, set due date, set priority or add tags.
-- [ ] T22 (own) Bulk remove tags; select all and range select.
-- [ ] T23 (FTD) Play button on each row starts focus linked to that task.
+- [x] T1 (FTD) Quick-add a task by title from any task list; it takes that view's project or due date.
+- [x] T2 (FTD) Edit a task's title and project from a task detail screen.
+- [x] T3 (FTD) Complete a task with its checkbox and un-complete it again.
+- [x] T4 (own) Delete a task with confirmation or undo.
+- [x] T5 (FTD) Add, rename, complete and delete subtasks; the parent row shows done/total and can expand or collapse.
+- [x] T6 (FTD) Start a timer on a subtask; its time also counts toward the parent.
+- [x] T7 (FTD) Add a multi-line note; rows with a note show an indicator.
+- [x] T8 (FTD) Set priority None, Low, Medium or High, shown by colour on the checkbox.
+- [x] T9 (FTD) Set a due date (Today, Tomorrow, or a date picker) and clear it; overdue dates are highlighted.
+- [x] T10 (FTD) Set a reminder date and time on a task (see N1).
+- [x] T11 (FTD) Repeat daily, weekly, monthly or yearly; completing creates the next occurrence with due date and reminder advanced.
+- [x] T12 (own) Repeat every N days/weeks/months/years, on weekdays only, or on chosen weekdays.
+- [x] T13 (FTD) Create tags with colours, assign several to a task, and see them as `#tag` on rows.
+- [x] T14 (own) Rename, recolour and delete tags; view all tasks with a tag.
+- [x] T15 (FTD) Set an estimated pomodoro count per task.
+- [x] T16 (FTD) Completed pomodoros are counted per task and shown against the estimate.
+- [x] T17 (FTD) Give a task its own pomodoro length, overriding the global one.
+- [x] T18 (FTD) Search tasks by title, note, subtask and tag.
+- [x] T19 (FTD) Sort a list by due date, priority, creation date, title or project; the choice persists per view.
+- [x] T20 (own) Reorder tasks by drag and drop in manual sort.
+- [x] T21 (FTD) Bulk edit: select several tasks, then complete, delete, move, set due date, set priority or add tags.
+- [x] T22 (own) Bulk remove tags; select all and range select.
+- [x] T23 (FTD) Play button on each row starts focus linked to that task.
 
 ## Projects and folders
 
-- [ ] P1 (FTD) Create, rename and delete projects.
-- [ ] P2 (FTD) Choose a project colour, used in lists, calendar and reports.
-- [ ] P3 (FTD) Group projects into folders that can be created, renamed, collapsed and deleted.
-- [ ] P4 (own) Choose a folder colour.
-- [ ] P5 (FTD) A default inbox project ("Tasks") receives tasks with no project.
-- [ ] P6 (own) Deleting a project or folder asks whether to move or delete its contents.
-- [ ] P7 (FTD?) Archive or mark a project complete and restore it.
-- [ ] P8 (own) Reorder projects and folders.
-- [ ] P9 (FTD) The project list shows each project's remaining task count and estimated time.
+- [x] P1 (FTD) Create, rename and delete projects.
+- [x] P2 (FTD) Choose a project colour, used in lists, calendar and reports.
+- [x] P3 (FTD) Group projects into folders that can be created, renamed, collapsed and deleted.
+- [x] P4 (own) Choose a folder colour.
+- [x] P5 (FTD) A default inbox project ("Tasks") receives tasks with no project.
+- [x] P6 (own) Deleting a project or folder asks whether to move or delete its contents.
+- [x] P7 (FTD?) Archive or mark a project complete and restore it.
+- [x] P8 (own) Reorder projects and folders.
+- [x] P9 (FTD) The project list shows each project's remaining task count and estimated time.
 
 ## Views
 
-- [ ] V1 (FTD) Today: tasks due today plus overdue.
-- [ ] V2 (FTD) Tomorrow: tasks due tomorrow.
-- [ ] V3 (FTD) This Week: tasks due within the next 7 days, showing each task's project.
-- [ ] V4 (FTD) Planned: all open tasks with a due date, grouped by date.
-- [ ] V5 (own) Someday/Unscheduled: open tasks with no due date.
-- [ ] V6 (FTD) Completed: finished tasks grouped by completion date.
-- [ ] V7 (FTD) List header shows estimated time, tasks remaining, elapsed focus time and tasks completed.
-- [ ] V8 (FTD) Lists group tasks under project headings.
-- [ ] V9 (FTD) Calendar view: month and week strip with markers; selecting a day shows its tasks and allows adding one.
-- [ ] V10 (FTD) Day timeline showing scheduled tasks beside completed focus sessions.
-- [ ] V11 (own) Show or hide individual smart lists and unused features.
+- [x] V1 (FTD) Today: tasks due today plus overdue.
+- [x] V2 (FTD) Tomorrow: tasks due tomorrow.
+- [x] V3 (FTD) This Week: tasks due within the next 7 days, showing each task's project.
+- [x] V4 (FTD) Planned: all open tasks with a due date, grouped by date.
+- [x] V5 (own) Someday/Unscheduled: open tasks with no due date.
+- [x] V6 (FTD) Completed: finished tasks grouped by completion date.
+- [x] V7 (FTD) List header shows estimated time, tasks remaining, elapsed focus time and tasks completed.
+- [x] V8 (FTD) Lists group tasks under project headings.
+- [x] V9 (FTD) Calendar view: month and week strip with markers; selecting a day shows its tasks and allows adding one.
+- [x] V10 (FTD) Day timeline showing scheduled tasks beside completed focus sessions.
+- [ ] V11 (own) Show or hide individual smart lists and unused features. (note: lists and tabs honour the choice, tested; the switches are on the General settings screen)
 
 ## Timer and focus
 
@@ -166,12 +166,12 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 
 ## Notifications
 
-- [ ] N1 (FTD) Task reminders notify at the set time, open the task, and survive reboot.
+- [x] N1 (FTD) Task reminders notify at the set time, open the task, and survive reboot.
 - [ ] N2 (FTD) Pomodoro and break end notifications.
 - [ ] N3 (FTD) Optional warning shortly before a pomodoro ends.
-- [ ] N4 (own) Reminder notifications offer Complete, Snooze and Start focus.
-- [ ] N5 (own) Optional daily plan/review reminder.
-- [ ] N6 (own) Separate notification channels; denied notification or exact-alarm permission is explained in-app.
+- [x] N4 (own) Reminder notifications offer Complete, Snooze and Start focus.
+- [ ] N5 (own) Optional daily plan/review reminder. (note: scheduling and content work and are tested; the switches are on the Notifications settings screen)
+- [ ] N6 (own) Separate notification channels; denied notification or exact-alarm permission is explained in-app. (note: done and tested for task reminders)
 
 ## Backup
 

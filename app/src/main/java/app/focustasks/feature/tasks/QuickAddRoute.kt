@@ -42,6 +42,8 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -150,11 +152,11 @@ fun QuickAddSheet(
     val context = LocalContext.current
     var title by rememberSaveable { mutableStateOf("") }
     var due by rememberSaveable { mutableStateOf(defaults.dueDate) }
-    var projectId by rememberSaveable { mutableStateOf(defaults.projectId) }
+    var projectId by rememberSaveable { mutableLongStateOf(defaults.projectId) }
     var priority by rememberSaveable { mutableStateOf(defaults.priority) }
-    var estimate by rememberSaveable { mutableStateOf(defaults.estimatedPomodoros) }
+    var estimate by rememberSaveable { mutableIntStateOf(defaults.estimatedPomodoros) }
     var tagIds by rememberSaveable { mutableStateOf(defaults.tagIds) }
-    var added by rememberSaveable { mutableStateOf(0) }
+    var added by rememberSaveable { mutableIntStateOf(0) }
     var picker by rememberSaveable { mutableStateOf<QuickAddPicker?>(null) }
     val focus = remember { FocusRequester() }
     val close = { picker = null }

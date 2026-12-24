@@ -39,6 +39,7 @@ import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -205,8 +207,9 @@ fun DuePickerSheet(
         return
     }
     val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
     fun weekday(date: LocalDate) =
-        date.dayOfWeek.getDisplayName(TextStyle.SHORT, context.resources.configuration.locales[0])
+        date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
     PickerSheet(stringResource(R.string.tasks_pick_due), onDismiss) {
         val saturday = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY))
         val nextWeek = today.with(TemporalAdjusters.next(weekStart))
@@ -321,9 +324,10 @@ fun RepeatPickerSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
     var unit by rememberSaveable { mutableStateOf(initial?.unit) }
-    var interval by rememberSaveable { mutableStateOf(initial?.interval ?: 1) }
-    var days by rememberSaveable { mutableStateOf(initial?.weekdays?.mask ?: 0) }
+    var interval by rememberSaveable { mutableIntStateOf(initial?.interval ?: 1) }
+    var days by rememberSaveable { mutableIntStateOf(initial?.weekdays?.mask ?: 0) }
     var until by rememberSaveable { mutableStateOf(initial?.until) }
     var pickUntil by rememberSaveable { mutableStateOf(false) }
     fun rule() = unit?.let {
@@ -386,7 +390,7 @@ fun RepeatPickerSheet(
                             FilterChip(
                                 selected = on,
                                 onClick = { days = Weekdays(days).with(day, !on).mask },
-                                label = { Text(day.getDisplayName(TextStyle.SHORT, context.resources.configuration.locales[0])) },
+                                label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                                 modifier = Modifier.testTag(PickerTags.weekday(day)),
                             )
                         }

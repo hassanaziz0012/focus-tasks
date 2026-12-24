@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -268,11 +269,10 @@ private fun WeekRow(week: List<LocalDate>, month: YearMonth?, state: CalendarSta
 @Composable
 private fun DayCell(day: LocalDate, selected: Boolean, today: Boolean, dimmed: Boolean, marks: DayMarks?, modifier: Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val context = LocalContext.current
     val description = listOfNotNull(
         fullDateText(day),
-        marks?.open?.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.tasks_left, it, it) },
-        marks?.completed?.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.tasks_done_count, it, it) },
+        marks?.open?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.tasks_left, it, it) },
+        marks?.completed?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.tasks_done_count, it, it) },
     ).joinToString(", ")
     val shape = if (selected) CircleShape else MaterialTheme.shapes.medium
     Column(

@@ -3,6 +3,7 @@ package app.focustasks.feature.tasks
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,7 +81,7 @@ fun FolderEditorScreen(
     if (form == null) return EditorFrame(stringResource(R.string.folder_editor_title), false, {}, onBack) { LoadingState() }
     val folder = form.folder
     var name by rememberSaveable { mutableStateOf(folder?.name.orEmpty()) }
-    var color by rememberSaveable { mutableStateOf(folder?.color ?: form.suggestedColor) }
+    var color by rememberSaveable { mutableIntStateOf(folder?.color ?: form.suggestedColor) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     EditorFrame(
         title = stringResource(if (folder == null) R.string.tasks_new_folder else R.string.tasks_edit_folder),

@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -130,7 +131,7 @@ fun ProjectEditorScreen(
     if (form == null) return EditorFrame(stringResource(R.string.project_editor_title), false, {}, onBack) { LoadingState() }
     val project = form.project
     var name by rememberSaveable { mutableStateOf(project?.name.orEmpty()) }
-    var color by rememberSaveable { mutableStateOf(project?.color ?: form.suggestedColor) }
+    var color by rememberSaveable { mutableIntStateOf(project?.color ?: form.suggestedColor) }
     var icon by rememberSaveable { mutableStateOf(project?.icon ?: "folder") }
     var folderId by rememberSaveable { mutableStateOf(form.folderId) }
     var choosingFolder by rememberSaveable { mutableStateOf(false) }

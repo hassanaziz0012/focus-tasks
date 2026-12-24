@@ -9,6 +9,8 @@ All notable changes to Focus Tasks are listed here. The format follows
 ### Added
 
 - First release of Focus Tasks: an offline task tracker and focus timer for Android.
+- Tasks with subtasks, notes, priorities, due dates and times, repeats, tags and estimates, in projects and folders. Lists for today, tomorrow, the week and more, with search, sorting, reordering, bulk edit and undo, and a month, week and day calendar.
+- Task reminders that survive restarts, with complete, snooze and start focus on the notification, and an optional morning plan and evening review.
 - Update from inside the app: it checks GitHub, shows what changed, and verifies the download before installing.
 - Reports by day, week, month, year or any range: focus time and tasks, projects, top tasks, a timeline, trends and goals. Share a report as an image, and add or correct focus records by hand.
 - Back up everything to a file and restore it, or export tasks and focus records as CSV.

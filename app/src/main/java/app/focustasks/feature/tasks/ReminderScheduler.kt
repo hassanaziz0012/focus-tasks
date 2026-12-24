@@ -50,6 +50,12 @@ class ReminderScheduler(private val container: AppContainer) : TaskObserver {
         armDaily()
     }
 
+    /** Removes all alarms and task notifications. [resync] brings back what is still right. */
+    suspend fun clear() = mutex.withLock {
+        listOf(ACTION_REMINDERS, ACTION_DAILY_PLAN, ACTION_DAILY_REVIEW).forEach { alarms.cancel(broadcast(it)) }
+        notifications.activeNotifications.filter { it.tag == TAG }.forEach { notifications.cancel(it.tag, it.id) }
+    }
+
     override suspend fun onTasksChanged(taskIds: Set<Long>) {
         if (taskIds.isEmpty()) removeOutdated() else taskIds.forEach { clearIfDone(it) }
         fireDue(edited = taskIds)

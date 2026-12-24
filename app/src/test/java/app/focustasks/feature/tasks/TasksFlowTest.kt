@@ -510,8 +510,11 @@ class TasksFlowTest : ScreenTest() {
     }
 
     @Test
-    fun `projects are reordered`() {
-        open { container.projects.createProject("Zoo", 0) }
+    fun `projects and folders are reordered`() {
+        open {
+            container.projects.createProject("Zoo", 0)
+            container.projects.createFolder("Attic", 0)
+        }
         tap(TasksTags.MENU)
         tap(TasksTags.REORDER)
         val handle = TasksTags.handle("project:${data.homeProject}")
@@ -521,6 +524,10 @@ class TasksFlowTest : ScreenTest() {
         eventually {
             runBlocking { container.projects.observeProjects().first() }.map { it.name }.filter { it == "Home" || it == "Zoo" } == listOf("Zoo", "Home")
         }
+        val folder = TasksTags.handle("folder:${data.folder}")
+        val folderActions = compose.onNodeWithTag(folder).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        compose.runOnUiThread { folderActions.first { it.label == "Move down" }.action() }
+        eventually { runBlocking { container.projects.observeFolders().first() }.map { it.name } == listOf("Attic", "Studio") }
         tap(TasksTags.REORDER_DONE)
         await(TasksTags.HOME)
     }

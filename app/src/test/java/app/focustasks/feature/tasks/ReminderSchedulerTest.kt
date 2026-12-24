@@ -122,6 +122,18 @@ class ReminderSchedulerTest {
     }
 
     @Test
+    fun `restoring a backup clears the old alarms and notifications and arms the new ones`() = runBlocking {
+        val id = task(today.atTime(10, 30), today.atTime(18, 0))
+        clock.setWallClock(today.atTime(10, 30))
+        scheduler.fireDue()
+        container.onSystemEvent(SystemEvent.BEFORE_RESTORE)
+        assertNull(shown(id))
+        assertNull(alarm(ReminderScheduler.ACTION_REMINDERS))
+        container.onSystemEvent(SystemEvent.DATA_RESTORED)
+        assertEquals(millis(today.atTime(18, 0)), alarm(ReminderScheduler.ACTION_REMINDERS)!!.triggerAtMs)
+    }
+
+    @Test
     fun `reminders from days ago are not news`() = runBlocking {
         val id = task(today.atTime(11, 0))
         clock.reboot(off = Duration.ofDays(3))

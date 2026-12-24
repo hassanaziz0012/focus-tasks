@@ -19,7 +19,7 @@ class TasksModule(private val container: AppContainer) : FeatureModule {
     override val taskObservers: List<TaskObserver> get() = listOf(reminders)
 
     override val moreEntries: List<MoreEntry> = listOf(
-        MoreEntry(R.string.task_settings_title, R.string.task_settings_summary, R.drawable.ic_checklist, TaskSettingsDest, MoreGroup.PREFERENCES, order = 20),
+        MoreEntry(R.string.task_settings_title, R.string.task_settings_summary, R.drawable.ic_checklist, TaskSettingsDest, MoreGroup.PREFERENCES, order = 5),
     )
 
     override suspend fun onAppStart() {
@@ -29,6 +29,10 @@ class TasksModule(private val container: AppContainer) : FeatureModule {
         }
     }
 
-    /** Whatever happened, alarms may be gone or wrong. */
-    override suspend fun onSystemEvent(event: SystemEvent) = reminders.resync()
+    override suspend fun onSystemEvent(event: SystemEvent) = when (event) {
+        // Row ids mean other tasks afterwards.
+        SystemEvent.BEFORE_RESTORE -> reminders.clear()
+        // Whatever else happened, alarms may be gone or wrong.
+        else -> reminders.resync()
+    }
 }
