@@ -26,6 +26,7 @@ data class DatabaseDump(
     val plants: List<PlantEntity> = emptyList(),
     val rewardEntries: List<RewardEntryEntity> = emptyList(),
     val achievements: List<AchievementEntity> = emptyList(),
+    val handledRuns: List<HandledRunEntity> = emptyList(),
 )
 
 /** Whole-database read and replace, for backup and restore. */
@@ -50,11 +51,13 @@ abstract class DumpDao {
         plants = getPlants(),
         rewardEntries = getRewardEntries(),
         achievements = getAchievements(),
+        handledRuns = getHandledRuns(),
     )
 
     /** Replaces everything, ids included. Rolls back when a row is invalid. */
     @Transaction
     open suspend fun replaceAll(dump: DatabaseDump) {
+        clearHandledRuns()
         clearAchievements()
         clearRewardEntries()
         clearPlants()
@@ -89,6 +92,7 @@ abstract class DumpDao {
         insertPlants(dump.plants)
         insertRewardEntries(dump.rewardEntries)
         insertAchievements(dump.achievements)
+        insertHandledRuns(dump.handledRuns)
     }
 
     @Query("SELECT * FROM folders")
@@ -243,4 +247,13 @@ abstract class DumpDao {
 
     @Insert
     protected abstract suspend fun insertAchievements(rows: List<AchievementEntity>)
+
+    @Query("SELECT * FROM handled_runs")
+    protected abstract suspend fun getHandledRuns(): List<HandledRunEntity>
+
+    @Query("DELETE FROM handled_runs")
+    protected abstract suspend fun clearHandledRuns()
+
+    @Insert
+    protected abstract suspend fun insertHandledRuns(rows: List<HandledRunEntity>)
 }

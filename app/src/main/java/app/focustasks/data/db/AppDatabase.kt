@@ -21,6 +21,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TaskTagCrossRef::class,
         ViewPrefsEntity::class,
         FocusSessionEntity::class,
+        HandledRunEntity::class,
         GoalEntity::class,
         StrictAppEntity::class,
         HabitEntity::class,
