@@ -1,6 +1,7 @@
 package app.focustasks.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.focustasks.data.Weekdays
 import app.focustasks.data.db.ProjectEntity
 import app.focustasks.data.db.TaskEntity
 import app.focustasks.data.db.TaskWithDetails
@@ -9,10 +10,12 @@ import app.focustasks.data.repo.TaskObserver
 import app.focustasks.data.repo.TaskRepository
 import app.focustasks.domain.tasks.Priority
 import app.focustasks.domain.tasks.RecurrenceRule
+import app.focustasks.domain.tasks.RecurrenceUnit
 import app.focustasks.domain.tasks.SmartList
 import app.focustasks.domain.tasks.TaskScope
 import app.focustasks.testing.TestContainer
 import app.focustasks.testing.seedTestData
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.first
@@ -184,5 +187,34 @@ class TaskRepositoryTest {
         assertEquals(75 * 60_000L, details.focusedMillis)
         assertNotNull(details.project)
         assertEquals(listOf("urgent"), details.tags.map { it.name })
+    }
+
+    @Test
+    fun `a repeat every other week follows the first day of the week`() = runTest {
+        container.settings.update { it.copy(general = it.general.copy(weekStart = DayOfWeek.SUNDAY)) }
+        val rule = RecurrenceRule(RecurrenceUnit.WEEK, interval = 2, weekdays = Weekdays.of(DayOfWeek.SUNDAY, DayOfWeek.WEDNESDAY))
+        val sunday = LocalDate.of(2026, 1, 18)
+        val id = container.tasks.create(NewTask("Water plants", dueDate = sunday, recurrence = rule))
+        container.tasks.setCompleted(setOf(id), true)
+        val next = container.tasks.observe(TaskScope.Smart(SmartList.PLANNED)).first().single()
+        assertEquals("the Wednesday of the same week", sunday.plusDays(3), next.task.dueDate)
+    }
+
+    /** More ids than SQLite takes in one statement (999 up to Android 11, 32766 here). */
+    @Test
+    fun `a bulk edit has no size limit`() = runTest {
+        val tag = container.tags.getOrCreate("bulk", 1)
+        val id = tasks.create(NewTask("The only one", tagIds = listOf(tag)))
+        val many = (1L..40_000L).toSet() + id
+        tasks.updateAll(many) { it.copy(priority = Priority.HIGH) }
+        assertEquals(Priority.HIGH, task(id).task.priority)
+        tasks.removeTags(many, setOf(tag))
+        assertTrue(task(id).tags.isEmpty())
+        tasks.setCompleted(many, true)
+        assertTrue(task(id).task.isCompleted)
+        tasks.delete(many)
+        assertNull(tasks.getTask(id))
+        tasks.restore(many)
+        assertNotNull(tasks.getTask(id))
     }
 }

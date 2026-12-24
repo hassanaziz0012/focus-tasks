@@ -65,7 +65,7 @@ class AppContainer(
 
     // Data
     val database: AppDatabase by lazy { overrides.database?.invoke(context) ?: AppDatabase.create(context) }
-    val tasks: TaskRepository by lazy { TaskRepository(database, time, ::taskObservers) }
+    val tasks: TaskRepository by lazy { TaskRepository(database, time, { settings.settings.value.general.firstDayOfWeek() }, ::taskObservers) }
     val projects: ProjectRepository by lazy { ProjectRepository(database, time, ::taskObservers) }
     val tags: TagRepository by lazy { TagRepository(database, time) }
     val sessions: SessionRepository by lazy { SessionRepository(database, time) }
