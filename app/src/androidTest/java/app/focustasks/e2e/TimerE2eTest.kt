@@ -87,7 +87,8 @@ class TimerE2eTest : E2eTest() {
     fun aCycleEndsWithALongBreak() {
         runBlocking {
             container.settings.update {
-                it.copy(timer = it.timer.copy(longBreakEvery = 2, shortBreakMinutes = 10, longBreakMinutes = 60, autoStartPomodoros = true))
+                // Earlier tests may have left the cycle half done.
+                it.copy(timer = it.timer.copy(longBreakEvery = timer.state.value.completedInCycle + 2, shortBreakMinutes = 10, longBreakMinutes = 60, autoStartPomodoros = true))
             }
         }
         openTimer()
@@ -148,7 +149,7 @@ class TimerE2eTest : E2eTest() {
         tap(TimerTags.START)
         await { it.isFocusing }
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-        await { it.phase == TimerPhase.SHORT_BREAK || it.completedInCycle == 1 }
+        await { it.phase == TimerPhase.SHORT_BREAK || it.status == TimerStatus.AWAITING_NEXT }
         runBlocking { container.onSystemEvent(SystemEvent.BOOT) }
         assertEquals(1, sessions().count { it.kind == TimerPhase.FOCUS })
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)

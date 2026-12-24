@@ -94,6 +94,8 @@ fun TimerClock(style: ClockStyle, reading: TimerReading, phase: TimerPhase, modi
 
 @Composable
 private fun RingClock(reading: TimerReading, phase: TimerPhase, side: Dp) {
+    // While the window shrinks into picture-in-picture there can be no room at all, and the indicator then throws.
+    if (side < 24.dp) return
     val colors = phaseColors(phase)
     val density = LocalDensity.current
     val stroke = remember(side, density) { with(density) { Stroke((side * 0.045f).toPx(), cap = StrokeCap.Round) } }

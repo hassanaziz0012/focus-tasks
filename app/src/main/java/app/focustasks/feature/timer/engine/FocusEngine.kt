@@ -124,7 +124,8 @@ class FocusEngine(
     /** Waits until everything that happened so far is recorded and all observers know. */
     suspend fun awaitDelivered() {
         val marker = Delivery.Marker(CompletableDeferred())
-        deliveries.send(marker)
+        // Behind a command that has published its state but not sent its events yet.
+        mutex.withLock { deliveries.send(marker) }
         marker.reached.await()
     }
 
