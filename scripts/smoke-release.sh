@@ -8,9 +8,10 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 log="$root/build/e2e/smoke-logcat.txt"
 mkdir -p "$(dirname "$log")"
 
-adb install -r "$1"
+adb shell settings put global hide_error_dialogs 1
+timeout 180 adb install -r "$1"
 adb logcat -c
-adb shell am start -W -n "$package/app.focustasks.core.MainActivity"
+timeout 60 adb shell am start -W -n "$package/app.focustasks.core.MainActivity"
 # Give startup work (database, settings, the update check) time to fail.
 sleep 20
 adb logcat -d >"$log"
