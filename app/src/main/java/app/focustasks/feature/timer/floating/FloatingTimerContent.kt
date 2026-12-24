@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -44,7 +44,7 @@ fun FloatingTimerContent(state: TimerState, onOpen: () -> Unit, onToggle: () -> 
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             reading.progress?.let {
-                CircularWavyProgressIndicator(progress = { it }, color = colors.accent, trackColor = colors.track, modifier = Modifier.size(28.dp))
+                CircularProgressIndicator(progress = { it }, color = colors.accent, trackColor = colors.track, modifier = Modifier.size(28.dp))
             }
             Text(reading.text, style = MaterialTheme.typography.titleLargeEmphasized.tabularDigits())
             Row {

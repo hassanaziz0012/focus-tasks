@@ -6,7 +6,11 @@ import android.app.NotificationManager
 import android.content.Intent
 import android.os.Build
 import android.os.Looper
+import android.view.WindowManager
+import android.view.inspector.WindowInspector
+import androidx.activity.ComponentActivity
 import androidx.core.app.NotificationCompat
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.focustasks.core.AppContainer
@@ -57,6 +61,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
+import org.robolectric.shadows.ShadowSettings
 
 /** The engine with its real storage, alarms, notifications and records. A new "process" is a new container on the same storage. */
 @RunWith(AndroidJUnit4::class)
@@ -452,6 +457,36 @@ class TimerEngineTest {
                 throw android.app.ForegroundServiceStartNotAllowedException("in the background")
         }
         assertFalse(TimerService.start(refusing))
+    }
+
+    private fun overlays() = WindowInspector.getGlobalWindowViews().filter {
+        (it.layoutParams as? WindowManager.LayoutParams)?.type == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+    }
+
+    @Test
+    fun `the floating timer is there while the app is not`() {
+        ShadowSettings.setCanDrawOverlays(true)
+        settings { it.copy(floatingTimer = true, floatingTimerOpacity = 0.4f) }
+        assertTrue(overlays().isEmpty())
+        run { timer.start() }
+        assertEquals(0.4f, overlays().single().alpha)
+        settings { it.copy(floatingTimerOpacity = 0.7f) }
+        assertEquals(0.7f, overlays().single().alpha)
+        ActivityScenario.launch(ComponentActivity::class.java).use {
+            assertTrue("hidden inside the app", overlays().isEmpty())
+        }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals("back after leaving", 1, overlays().size)
+        run { timer.stop() }
+        assertTrue(overlays().isEmpty())
+    }
+
+    @Test
+    fun `no floating timer without the permission`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        settings { it.copy(floatingTimer = true) }
+        run { timer.start() }
+        assertTrue(overlays().isEmpty())
     }
 
     // Observers and the outbox

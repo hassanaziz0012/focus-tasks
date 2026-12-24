@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -437,13 +434,12 @@ class TimerScreenTest : ScreenTest() {
 
     @Test
     fun `screenshot picker, small windows and stop dialog`() {
-        runBlocking { container.seedTestData() }
+        val tasks = runBlocking {
+            container.seedTestData()
+            TimerViewModel(container).tasks.first()
+        }
         screenshot("timer_picker", listOf(ScreenVariant.PhoneLight, ScreenVariant.PhoneLargeText)) {
-            var tasks by androidx.compose.runtime.remember { mutableStateOf(emptyList<app.focustasks.data.db.TaskWithDetails>()) }
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                tasks = TimerViewModel(container).tasks.first()
-            }
-            Column(Modifier.padding(top = 48.dp)) { TaskPicker(tasks, FocusLink(taskId = 1), {}, {}) }
+            Column(Modifier.padding(top = 48.dp)) { TaskPicker(tasks, tasks.first { it.subtasks.isNotEmpty() }.let { FocusLink(it.task.id, it.subtasks[1].id) }, {}, {}) }
         }
         screenshot("timer_windows", listOf(ScreenVariant.PhoneLight, ScreenVariant.PhoneLargeText)) {
             Column(Modifier.padding(top = 60.dp)) {
