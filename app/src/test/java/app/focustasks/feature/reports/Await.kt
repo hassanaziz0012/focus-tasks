@@ -17,3 +17,9 @@ fun waitFor(condition: () -> Boolean) {
 }
 
 fun ComposeTestRule.awaitTag(tag: String) = waitFor { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+
+/** FileProvider remembers its folders for the whole JVM, but each Robolectric test has its own. */
+fun forgetFileProviderPaths() {
+    val field = androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+    (field.get(null) as MutableMap<*, *>).clear()
+}

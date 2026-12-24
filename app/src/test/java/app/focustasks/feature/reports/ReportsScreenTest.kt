@@ -113,6 +113,7 @@ class ReportsScreenTest : ScreenTest() {
         compose.onNodeWithTag(ReportsTags.GOALS).performClick()
         assertEquals(listOf(FocusRecordsDest, GoalsDest), navigator.visited)
 
+        forgetFileProviderPaths()
         compose.onNodeWithTag(ReportsTags.SHARE).performClick()
         compose.waitUntil(10_000) { org.robolectric.Shadows.shadowOf(activity).peekNextStartedActivity() != null }
         val chooser = org.robolectric.Shadows.shadowOf(activity).nextStartedActivity

@@ -46,6 +46,7 @@ class ShareImageTest {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
 
+        forgetFileProviderPaths()
         val uri = writeShareImage(context, content, palette)
         assertEquals("${context.packageName}.files", uri.authority)
         assertEquals(bitmap.height, BitmapFactory.decodeFile(File(context.cacheDir, "shared/report.png").path).height)
