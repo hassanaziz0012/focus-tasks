@@ -14,6 +14,10 @@ data class FocusTotals(val focusedMillis: Long, val pomodoros: Int)
 
 @Dao
 interface SessionDao {
+    /** -1 when it was handled before. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markHandled(run: HandledRunEntity): Long
+
     /** Every session, breaks and abandoned ones included, that overlaps [from, to). Oldest first. */
     @Query("SELECT * FROM focus_sessions WHERE startAt < :to AND endAt > :from ORDER BY startAt, id")
     fun observeOverlapping(from: Long, to: Long): Flow<List<FocusSessionEntity>>

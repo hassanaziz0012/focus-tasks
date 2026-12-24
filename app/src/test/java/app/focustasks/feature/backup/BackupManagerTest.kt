@@ -3,6 +3,7 @@ package app.focustasks.feature.backup
 import android.net.Uri
 import app.focustasks.data.Weekdays
 import app.focustasks.data.db.AchievementEntity
+import app.focustasks.data.db.HandledRunEntity
 import app.focustasks.data.db.AppListType
 import app.focustasks.data.db.DatabaseDump
 import app.focustasks.data.db.FocusSessionEntity
@@ -112,6 +113,7 @@ class BackupManagerTest {
         plants = listOf(PlantEntity(91, "fern", 10, 100, 1, 2, 3)),
         rewardEntries = listOf(RewardEntryEntity(95, "session:51", RewardKind.FOCUS, 25, "Task", date, 1, 2, 91)),
         achievements = listOf(AchievementEntity("first", 5, true)),
+        handledRuns = listOf(HandledRunEntity("habits:run", 5)),
     )
 
     private val settings = AppSettings().let {

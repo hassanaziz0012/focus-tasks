@@ -38,7 +38,7 @@ class RewardsModule(private val container: AppContainer) : FeatureModule {
                         )
                     }
 
-                    is FocusEvent.Abandoned -> engine.onFocusAbandoned(event.focusedMillis)
+                    is FocusEvent.Abandoned -> engine.onFocusAbandoned(event.state.runId.ifEmpty { "at-${event.at}" }, event.focusedMillis)
                     else -> Unit
                 }
             }

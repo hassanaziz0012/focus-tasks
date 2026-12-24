@@ -4,6 +4,8 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -23,13 +25,18 @@ class SystemEventReceiver : BroadcastReceiver() {
     }
 }
 
-/** Runs [block] and keeps the process alive for it, for at most nine seconds (Android's limit is ten). */
+/** Runs [block] and keeps the process alive for it, for at most nine seconds (Android's limit is ten). A failure is only logged. */
 fun BroadcastReceiver.runAsync(scope: CoroutineScope, block: suspend () -> Unit) {
     // Null when a test calls onReceive directly.
     val result: BroadcastReceiver.PendingResult? = goAsync()
     scope.launch {
         try {
             withTimeoutOrNull(9_000) { block() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A full disk, for example. The next event or start tries again.
+            Log.e("FocusTasks", "${this@runAsync::class.simpleName} failed", e)
         } finally {
             result?.finish()
         }

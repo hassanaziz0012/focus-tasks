@@ -58,15 +58,17 @@ class RewardsEngine(private val container: AppContainer) {
     }
 
     /** A focus was given up: no points, and a withered plant stays behind. */
-    suspend fun onFocusAbandoned(focusedMillis: Long) {
+    suspend fun onFocusAbandoned(key: String, focusedMillis: Long) {
         if (!enabled || focusedMillis < millisPerMinute) return
         val plant = ensurePlant()
         val minutes = focusedMillis.toFloat() / millisPerMinute
+        val now = time.nowMillis()
+        val withered = PlantEntity(species = plant.species, points = 0, pointsToGrow = plant.pointsToGrow, plantedAt = now, grownAt = now)
+        // Delivered twice when the process died before everybody had it.
+        if (!rewards.wither(key, withered)) return
         state.update {
             RewardState(plant.species, ((plant.points + minutes) / plant.pointsToGrow).coerceIn(0.3f, 1f))
         }
-        val now = time.nowMillis()
-        rewards.plant(PlantEntity(species = plant.species, points = 0, pointsToGrow = plant.pointsToGrow, plantedAt = now, grownAt = now))
     }
 
     suspend fun onFocusStarted() {

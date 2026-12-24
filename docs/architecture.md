@@ -117,6 +117,8 @@ Shared UI is in `core/ui/components` (`AppScaffold`, `EmptyState`, `SectionHeade
 - Completing a repeating task inserts the next occurrence; reopening removes it. The rules are in `domain/tasks/RecurrenceRule.kt`.
 - Focus sessions outlive their task and project: ids become null, the snapshot names and colour stay. `runId` is unique, so
   recording twice is harmless. Only `COMPLETED` + `POMODORO` counts as a pomodoro; `ABANDONED` time is not focus time.
+- `handled_runs` remembers per consumer which focus runs it has dealt with, for effects without a unique key of their own (habit credit,
+  withered plants). Mark and effect go in one transaction.
 - Reward entries have a unique `key` naming their cause, which is what prevents double awards.
 - Goals are rows with a start day, so changing one does not rewrite the past (`goalOn`).
 - `DumpDao.dump()` / `replaceAll()` read and replace the whole database for backup.
