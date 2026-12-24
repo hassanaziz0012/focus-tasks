@@ -103,6 +103,8 @@ Shared UI is in `core/ui/components` (`AppScaffold`, `EmptyState`, `SectionHeade
 - Reward entries have a unique `key` naming their cause, which is what prevents double awards.
 - Goals are rows with a start day, so changing one does not rewrite the past (`goalOn`).
 - `DumpDao.dump()` / `replaceAll()` read and replace the whole database for backup.
+- A schema change also raises `BackupFormat.DB_VERSION`. An import sends `SystemEvent.BEFORE_RESTORE` (cancel alarms)
+  and then `DATA_RESTORED` (schedule and refresh again) to every module.
 
 ## Testing
 
