@@ -1,7 +1,11 @@
 package app.focustasks.feature.timer
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +37,9 @@ fun TimerRoute(navigator: Navigator) {
             now = rememberNow(state.timer),
             alarmsMayBeLate = fixAlarms != null,
             strictChip = { StrictModeChip(navigator) },
-            plant = { SessionPlant(Modifier.size(48.dp)) },
+            plant = {
+                SessionPlant(Modifier.size(52.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).padding(6.dp))
+            },
             actions = TimerActions(
                 onStart = {
                     viewModel.start(state.timer.phase)

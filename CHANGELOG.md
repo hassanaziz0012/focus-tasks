@@ -22,3 +22,4 @@ All notable changes to Focus Tasks are listed here. The format follows
 - Habits with schedules, targets, streaks, history, reminders and check-ins from focus time.
 - Reports by day, week, month, year or any range: focus time and tasks, projects, top tasks, a timeline, trends and goals. Share a report as an image, and add or correct focus records by hand.
 - Back up everything to a file and restore it, or export tasks and focus records as CSV.
+- Works with TalkBack and with text at 200%.

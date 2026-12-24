@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -54,10 +55,12 @@ import app.focustasks.feature.tasks.QuickAddTags
 import app.focustasks.feature.tasks.ReminderScheduler
 import app.focustasks.feature.tasks.TaskRowTags
 import app.focustasks.feature.tasks.TasksTags
+import app.focustasks.feature.timer.TimerRoute
 import app.focustasks.feature.timer.engine.TimerAction
 import app.focustasks.feature.widgets.WidgetData
 import app.focustasks.testing.FakeTimeSource
 import app.focustasks.testing.ScreenTest
+import app.focustasks.testing.ScreenVariant
 import app.focustasks.testing.TestContainer
 import java.io.File
 import java.time.Duration
@@ -460,5 +463,20 @@ class WholeAppTest : ScreenTest() {
         assertFalse(shows(RewardTags.SESSION_PLANT))
         finishPhase()
         assertTrue(log().isEmpty())
+    }
+
+    @Test
+    fun `picture of a focus with its plant`() {
+        // Robolectric never tells the process that the app came to the front.
+        settings { it.copy(strict = StrictSettings()) }
+        runBlocking {
+            timer.startFocus(FocusLink(taskId = task))
+            clock.advanceMinutes(12)
+        }
+        screenshot(
+            "timer_whole",
+            listOf(ScreenVariant.PhoneLight, ScreenVariant.PhoneDark, ScreenVariant.PhoneLargeText, ScreenVariant.PhoneLandscape),
+            prepare = { eventually("the task") { compose.onAllNodes(hasText("Write the report")).fetchSemanticsNodes().isNotEmpty() } },
+        ) { TimerRoute(RecordingNavigator()) }
     }
 }

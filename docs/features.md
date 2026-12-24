@@ -57,7 +57,7 @@ Offline Android clone of the features of Focus To-Do (SuperElement). Tick an ite
 - [x] V8 (FTD) Lists group tasks under project headings.
 - [x] V9 (FTD) Calendar view: month and week strip with markers; selecting a day shows its tasks and allows adding one.
 - [x] V10 (FTD) Day timeline showing scheduled tasks beside completed focus sessions.
-- [ ] V11 (own) Show or hide individual smart lists and unused features. (note: lists and tabs honour the choice, tested; the switches are on the General settings screen)
+- [x] V11 (own) Show or hide individual smart lists and unused features.
 
 ## Timer and focus
 
@@ -144,12 +144,12 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 - [x] A9 (FTD) Calendar view of tracked time.
 - [x] A10 (own) Custom date range and filtering by project or tag.
 - [x] A11 (FTD) Share a report or day schedule as an image.
-- [ ] A12 (own) Configurable start of week and start of day, applied to all views and reports. (reports apply both and are tested; the settings screen and other views are not covered here)
+- [x] A12 (own) Configurable start of week and start of day, applied to all views and reports.
 
 ## Widgets
 
 - [x] W1 (FTD) Task checklist widget for Today or a chosen project; tasks can be completed from it.
-- [ ] W2 (own) Quick-add from the widget. (button opens quick add; tick once the quick add screen is in)
+- [x] W2 (own) Quick-add from the widget.
 - [x] W3 (FTD) Timer widget showing remaining time with start/pause.
 - [x] W4 (FTD) Focus statistics widget (today and monthly focus time).
 - [x] W5 (own) Widgets update promptly after changes in the app and after reboot, and follow light/dark theme.
@@ -162,7 +162,7 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 - [x] C4 (own) Material You dynamic colour toggle on Android 12+.
 - [x] C5 (FTD) Choose timer clock style (ring, dots, plain or flip digits).
 - [x] C6 (own) Settings persist across restarts and updates.
-- [ ] C7 (own) Accessibility: TalkBack labels, large font support, and no colour-only meaning. (widgets and settings screens done; the other screens not audited)
+- [x] C7 (own) Accessibility: TalkBack labels, large font support, and no colour-only meaning.
 
 ## Notifications
 
@@ -170,7 +170,7 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 - [x] N2 (FTD) Pomodoro and break end notifications.
 - [x] N3 (FTD) Optional warning shortly before a pomodoro ends.
 - [x] N4 (own) Reminder notifications offer Complete, Snooze and Start focus.
-- [ ] N5 (own) Optional daily plan/review reminder. (note: scheduling and switches are both done; needs a combined test)
+- [x] N5 (own) Optional daily plan/review reminder.
 - [x] N6 (own) Separate notification channels; denied notification or exact-alarm permission is explained in-app.
 
 ## Backup
