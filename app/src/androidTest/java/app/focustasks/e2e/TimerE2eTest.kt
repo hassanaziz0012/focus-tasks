@@ -1,13 +1,17 @@
 package app.focustasks.e2e
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.pm.PackageManager
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import app.focustasks.core.SystemEvent
 import app.focustasks.core.nav.TopLevel
 import app.focustasks.core.notifications.NotificationIds
@@ -20,11 +24,13 @@ import app.focustasks.domain.timer.TimerPhase
 import app.focustasks.domain.timer.TimerState
 import app.focustasks.domain.timer.TimerStatus
 import app.focustasks.feature.timer.TimerTags
+import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /** The real timer on a device: service, alarms and notifications. A "minute" takes 200 ms, so a pomodoro 5 s. */
@@ -122,6 +128,32 @@ class TimerE2eTest : E2eTest() {
         runBlocking { container.onSystemEvent(SystemEvent.BOOT) }
         assertEquals(1, sessions().count { it.kind == TimerPhase.FOCUS })
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+    }
+
+    @Test
+    fun theEndIsSetAsAnAlarmClock() {
+        runBlocking {
+            container.settings.update { it.copy(timer = it.timer.copy(pomodoroMinutes = 240)) }
+            timer.start()
+        }
+        val end = System.currentTimeMillis() + timer.state.value.remainingMillis(container.time.stamp())
+        val alarms = context.getSystemService<AlarmManager>()!!
+        compose.waitUntil(5_000) { alarms.nextAlarmClock?.let { abs(it.triggerTime - end) < 2_000 } == true }
+    }
+
+    @Test
+    fun leavingTheAppShowsASmallWindow() {
+        assumeTrue(context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE))
+        runBlocking {
+            container.settings.update { it.copy(timer = it.timer.copy(pomodoroMinutes = 240, pictureInPicture = true)) }
+        }
+        openTimer()
+        tap(TimerTags.START)
+        await { it.isFocusing }
+        waitForTag(TimerTags.PAUSE)
+        val activity = compose.activity
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressHome()
+        compose.waitUntil(10_000) { activity.isInPictureInPictureMode }
     }
 
     @Test

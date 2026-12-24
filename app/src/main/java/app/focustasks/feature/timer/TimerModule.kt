@@ -29,7 +29,6 @@ import app.focustasks.feature.timer.floating.FloatingTimer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -111,9 +110,9 @@ class TimerModule(private val container: AppContainer) : FeatureModule {
 
     /**
      * After the last phase the foreground service stays while this is true, for ten seconds at most, so that the alarm
-     * sound is not cut off. The sound feature provides it.
+     * sound is not cut off.
      */
-    val keepAliveWhile: StateFlow<Boolean> = MutableStateFlow(false)
+    val keepAliveWhile: StateFlow<Boolean> get() = container.soundModule.player.alarmSounding
 
     val prompts: JsonStore<TimerPrompts> by lazy { container.stores.create("timer_prompts", TimerPrompts.serializer(), TimerPrompts()) }
 

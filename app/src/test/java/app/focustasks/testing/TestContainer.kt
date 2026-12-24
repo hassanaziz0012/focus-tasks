@@ -54,6 +54,7 @@ class RobolectricTestApp : FocusTasksApp() {
             stores = InMemoryJsonStoreFactory(),
             // The real one would cancel the alarms and notifications of the container under test.
             focusController = FakeFocusController(clock),
+            updateApiBaseUrl = "http://127.0.0.1:1",
         )
     }
 }

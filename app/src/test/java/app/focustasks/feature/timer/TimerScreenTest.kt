@@ -1,6 +1,9 @@
 package app.focustasks.feature.timer
 
+import android.app.Activity
 import android.app.Application
+import android.content.pm.PackageManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -308,16 +311,29 @@ class TimerScreenTest : ScreenTest() {
         assertFalse(view.keepScreenOn)
     }
 
+    /** From Android 12 the system enters by itself, which only a device can show: see `TimerE2eTest`. */
+    @Test
+    @org.robolectric.annotation.Config(sdk = [30])
+    fun `leaving the app makes it a small window, but only during a session`() {
+        shadowOf(app.packageManager).setSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE, true)
+        settings { it.copy(pictureInPicture = true) }
+        lateinit var activity: Activity
+        show { TimerWindowHost { activity = LocalActivity.current!! } }
+        shadowOf(activity).callOnUserLeaveHint()
+        assertFalse(activity.isInPictureInPictureMode)
+        runBlocking { timer.start() }
+        compose.waitForIdle()
+        shadowOf(activity).callOnUserLeaveHint()
+        assertTrue(activity.isInPictureInPictureMode)
+    }
+
     @Test
     fun `picture-in-picture has the right buttons`() {
-        fun titles(state: TimerState) = shadowlessActions(state)
+        fun titles(state: TimerState) = pictureInPictureParams(app, state, autoEnter = true).also { assertTrue(it.isAutoEnterEnabled) }
+            .actions.map { it.title.toString() }
         assertEquals(listOf("Pause"), titles(TimerState(status = TimerStatus.RUNNING)))
         assertEquals(listOf("Resume", "Skip break"), titles(TimerState(status = TimerStatus.PAUSED, phase = TimerPhase.LONG_BREAK)))
     }
-
-    private fun shadowlessActions(state: TimerState) = pictureInPictureParams(app, state, autoEnter = true).also {
-        assertTrue(it.isAutoEnterEnabled)
-    }.actions.map { it.title.toString() }
 
     // Settings
 

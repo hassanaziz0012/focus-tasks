@@ -55,17 +55,33 @@ minSdk 26, compileSdk 37.1 (current Compose needs it), targetSdk 36.
 `TimerState` is an immutable, serializable snapshot: `phase` (Focus/ShortBreak/LongBreak), `mode` (Pomodoro/CountUp),
 `status` (Idle/Running/Paused/AwaitingNext), target length, accumulated millis, the start of the running segment as both
 wall clock and elapsedRealtime plus boot count, linked task/subtask/project ids, completed-in-cycle count.
-`TimerReducer.reduce(state, command, now) -> Transition(newState, events, sessionToRecord?)` is pure.
+`TimerReducer.reduce(state, command, now, config) -> Transition(state, steps)` is pure; a step is an event plus the session to record.
+Every command first catches up with the clocks, so alarm, restore and button presses all end a phase the same way, at the time it
+really ended, including phases that auto-started one after the other while the app was dead. No pomodoro auto-starts while the phone is off.
 
-`FocusController` (interface, singleton) = `state: StateFlow<TimerState>`, `events: SharedFlow<FocusEvent>`, and commands
-`start, pause, resume, skip, stop, extend, linkTask, setMode, startFocus`. Its implementation persists the state **before** acting on it,
-arms an exact `AlarmManager` alarm (`setAlarmClock`-class so Doze can't delay it) for the end of the phase, and starts the foreground
-service. The countdown is always derived from timestamps, never from ticks. After process death or reboot the state is
-reloaded; phases that ended meanwhile are completed at the time they really ended.
+`FocusController` (interface, singleton) = `state: StateFlow<TimerState>` (loaded from disk before first use), `events: SharedFlow<FocusEvent>`,
+and commands `start, pause, resume, skip, stop, extend, linkTask, setMode, startFocus`. All are safe in a process that has just started.
+The implementation, `feature/timer/engine/FocusEngine`, does for each command: reduce, **save**, publish `state`, alarms and service, and then,
+on its own coroutine and in order, records and observers. `timerModule.awaitDelivered()` waits for that last part.
+
+- **Never twice, never lost.** Ended phases are saved in an outbox in the same write as the state and leave it when they are recorded and all
+  observers know. After a crash `Completed` / `Abandoned` are delivered again (`Completed` with `late = true`), so handle them idempotently by
+  `runId` or `sessionId`. `late` is also set when a phase ended more than two minutes ago or another one ended after it: no alarm then.
+- **Observers** get `onStateChanged` with the restored state once per process start. They may call the controller.
+- **Records**: completed breaks are recorded too (`kind`), but `sessionId` in events is only set for focus. `stop(keepTime = true)` records PARTIAL,
+  or COMPLETED for count-up; otherwise ABANDONED. A stopped or skipped break leaves no record.
+- `skip()` is for breaks and does nothing during focus. `stop()` also dismisses a phase that waits to be started. A task that is completed or
+  deleted is unlinked when its session ends. A gap of four hours begins a new cycle.
+- **Alarms**: `setAlarmClock`, which Doze neither delays nor rations; `setAndAllowWhileIdle` when exact alarms are denied (Android 12). A coroutine
+  backs it up while the process lives.
+- **Foreground service** type is `specialUse`: no other type fits, it has no time limit and may start at boot. It holds no state. If Android refuses
+  to start it, the alarm still works and an ordinary notification is shown. After the last phase it waits for `SoundPlayer.alarmSounding`, 10 s at most.
+- **Clock changes**: while the phone stays on, elapsedRealtime counts and saved wall times move along; only over a reboot does the wall clock count.
+- `timerModule.upcomingMillis` is the phase's length also while idle; `timerModule.linkedTask` is the linked task for display.
 
 Other features only *observe* `FocusController`: sound, strict mode, rewards, widgets, reports. They register as
-`FocusObserver`s through their module's `focusObservers`; the timer never imports them. Until the engine exists,
-`container.focusController` is `FakeFocusController`, which stays for tests.
+`FocusObserver`s through their module's `focusObservers`; the timer never imports them, except for the `alarmSounding` flag.
+`FakeFocusController` is for tests.
 
 ## Where feature agents plug in
 
@@ -75,7 +91,7 @@ keep it to the smallest possible edit and say so in your report.
 | You want to | Do this |
 |---|---|
 | Build a screen | Replace the body of its `XRoute.kt` (each destination already has one, wired in `XNavGraph.kt`). Add `XScreen`, `XViewModel` and `XTags` next to it. When a route needs more arguments, change its class in `core/nav/Destinations.kt` |
-| Add a service, scheduler, player | Create it in your `XModule.kt`. Other features reach it as `container.xModule.y`; keep that surface an interface. `TimerModule.controller`, `SoundModule.player`, `StrictModule.guard` and `UpdateModule.updater` are stubs to replace |
+| Add a service, scheduler, player | Create it in your `XModule.kt`. Other features reach it as `container.xModule.y`; keep that surface an interface. `SoundModule.player`, `StrictModule.guard` and `UpdateModule.updater` are stubs to replace |
 | React to the timer or to tasks | Override `focusObservers` / `taskObservers` in your module. For a "phase ended" reaction use `FocusEvent.Completed`; check `late` before making noise |
 | Run at start, boot, app update, clock change | Override `onAppStart()` / `onSystemEvent()` in your module. `SystemEventReceiver` is the only boot receiver |
 | Add a row to the More tab | Add it to your module's `moreEntries` |
