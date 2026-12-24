@@ -7,7 +7,18 @@ import app.focustasks.data.repo.TaskObserver
 import app.focustasks.domain.timer.FocusObserver
 
 /** System changes that invalidate alarms, widgets and computed dates. */
-enum class SystemEvent { BOOT, APP_UPDATED, TIME_CHANGED, EXACT_ALARM_ALLOWED }
+enum class SystemEvent {
+    BOOT,
+    APP_UPDATED,
+    TIME_CHANGED,
+    EXACT_ALARM_ALLOWED,
+
+    /** A backup is about to replace all data. Cancel alarms and notifications while the old rows can still be read. */
+    BEFORE_RESTORE,
+
+    /** The data and settings were replaced (or a restore failed). Schedule and refresh everything again. */
+    DATA_RESTORED,
+}
 
 enum class MoreGroup { EXTRAS, PREFERENCES, DATA }
 

@@ -2,4 +2,47 @@
 <resources>
     <string name="backup_title">Backup and restore</string>
     <string name="backup_summary">Save everything to a file</string>
+    <string name="backup_intro">Your data stays on this phone. Save a backup file to keep it safe or move it to another phone.</string>
+    <string name="backup_section_backup">Backup</string>
+    <string name="backup_export">Save a backup</string>
+    <string name="backup_export_summary">Tasks, focus records, habits, rewards and settings</string>
+    <string name="backup_import">Restore from a file</string>
+    <string name="backup_import_summary">Replaces everything in the app</string>
+    <string name="backup_section_csv">For spreadsheets (CSV)</string>
+    <string name="backup_csv_records">Export focus records</string>
+    <string name="backup_csv_tasks">Export tasks</string>
+    <string name="backup_busy">Working</string>
+    <string name="backup_done_export">Backup saved.</string>
+    <string name="backup_done_csv">CSV file saved.</string>
+    <string name="backup_done_restore">Backup restored.</string>
+    <string name="backup_error_not_a_backup">That file is not a Focus Tasks backup. Nothing was changed.</string>
+    <string name="backup_error_newer">This backup was made by a newer version of Focus Tasks. Update the app, then try again. Nothing was changed.</string>
+    <string name="backup_error_damaged">The file is incomplete or damaged. Nothing was changed.</string>
+    <string name="backup_error_too_large">The file is too large to be a backup. Nothing was changed.</string>
+    <string name="backup_error_invalid">The backup contains data that does not fit together. Nothing was changed.</string>
+    <string name="backup_error_read">The file could not be read. Nothing was changed.</string>
+    <string name="backup_error_write">The file could not be saved. Try another place.</string>
+    <string name="backup_error_restore">The backup could not be restored.</string>
+    <string name="backup_error_no_app">No file app is available on this phone.</string>
+    <string name="backup_confirm_title">Replace everything?</string>
+    <string name="backup_confirm_from">Backup from %1$s (version %2$s):</string>
+    <string name="backup_confirm_warning">Everything now in the app is deleted and replaced by this backup.</string>
+    <string name="backup_confirm_timer">The running timer is stopped.</string>
+    <string name="backup_confirm_action">Replace</string>
+    <plurals name="backup_tasks">
+        <item quantity="one">%1$d task</item>
+        <item quantity="other">%1$d tasks</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%1$d project</item>
+        <item quantity="other">%1$d projects</item>
+    </plurals>
+    <plurals name="backup_records">
+        <item quantity="one">%1$d focus record</item>
+        <item quantity="other">%1$d focus records</item>
+    </plurals>
+    <plurals name="backup_habits">
+        <item quantity="one">%1$d habit</item>
+        <item quantity="other">%1$d habits</item>
+    </plurals>
 </resources>
