@@ -125,6 +125,9 @@
         <!-- endregion feature/strict -->
 
         <!-- region feature/habits: reminder receivers -->
+        <receiver
+            android:name=".feature.habits.HabitReminderReceiver"
+            android:exported="false" />
         <!-- endregion feature/habits -->
 
         <!-- region feature/widgets: Glance receivers and configuration activities -->

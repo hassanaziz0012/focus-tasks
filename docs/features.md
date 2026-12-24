@@ -110,26 +110,26 @@ Offline Android clone of the features of Focus To-Do (SuperElement). Tick an ite
 
 ## Rewards (forest)
 
-- [ ] R1 (FTD) Completed focus time earns growth points (the original calls them sunlight).
-- [ ] R2 (FTD) Collect pending points by tapping them on the garden screen.
-- [ ] R3 (FTD) A plant grows through visible stages and levels as points accumulate.
-- [ ] R4 (FTD) Completing a task and daily or consecutive-day use earn bonus points.
-- [ ] R5 (FTD) An activity log lists what earned each award.
-- [ ] R6 (own) Fully grown plants join a permanent forest; several plant species unlock by level.
-- [ ] R7 (FTD?) Achievement badges for milestones and streaks.
-- [ ] R8 (own) Abandoned pomodoros earn nothing; editing records cannot double-award.
+- [x] R1 (FTD) Completed focus time earns growth points (the original calls them sunlight).
+- [x] R2 (FTD) Collect pending points by tapping them on the garden screen.
+- [x] R3 (FTD) A plant grows through visible stages and levels as points accumulate.
+- [x] R4 (FTD) Completing a task and daily or consecutive-day use earn bonus points.
+- [x] R5 (FTD) An activity log lists what earned each award.
+- [x] R6 (own) Fully grown plants join a permanent forest; several plant species unlock by level.
+- [x] R7 (FTD?) Achievement badges for milestones and streaks.
+- [x] R8 (own) Abandoned pomodoros earn nothing; editing records cannot double-award.
 
 ## Habits
 
 The original only advertises habit building through recurring tasks ("Habit Tracker" in its listing); a dedicated habit screen is our addition.
 
-- [ ] H1 (FTD) A recurring task can be used as a habit (see T11).
-- [ ] H2 (own) Create, edit, archive and delete habits with name, colour and icon.
-- [ ] H3 (own) Schedule habits daily, on chosen weekdays, or N times per week.
-- [ ] H4 (own) Check in or undo, including for past days; support a numeric daily target.
-- [ ] H5 (own) Show current streak, best streak, completion rate and a calendar heatmap.
-- [ ] H6 (own) Per-habit reminder notification.
-- [ ] H7 (own) Link a habit to focus so completed focus time checks it in.
+- [x] H1 (FTD) A recurring task can be used as a habit (see T11).
+- [x] H2 (own) Create, edit, archive and delete habits with name, colour and icon.
+- [x] H3 (own) Schedule habits daily, on chosen weekdays, or N times per week.
+- [x] H4 (own) Check in or undo, including for past days; support a numeric daily target.
+- [x] H5 (own) Show current streak, best streak, completion rate and a calendar heatmap.
+- [x] H6 (own) Per-habit reminder notification.
+- [x] H7 (own) Link a habit to focus so completed focus time checks it in.
 
 ## Reports and analytics
 
