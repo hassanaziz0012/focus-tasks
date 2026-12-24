@@ -10,7 +10,8 @@ data class TaskSettings(
     val newTasksOnTop: Boolean = false,
     val defaultPriority: Priority = Priority.NONE,
     val defaultEstimate: Int = 0,
-    val showSubtasksInLists: Boolean = true,
+    /** Rows start with their subtasks unfolded. */
+    val showSubtasksInLists: Boolean = false,
     /** Unknown until the user opens a list. `TaskScope.key` of the last one. */
     val lastScope: String? = null,
 )

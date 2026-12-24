@@ -113,6 +113,9 @@
         </provider>
 
         <!-- region feature/tasks: reminder receivers -->
+        <receiver
+            android:name=".feature.tasks.TaskAlarmReceiver"
+            android:exported="false" />
         <!-- endregion feature/tasks -->
 
         <!-- region feature/timer: foreground service (specialUse), alarm receiver, floating timer -->
