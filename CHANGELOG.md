@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to Focus Tasks are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). The app shows the section for a new version before downloading it.
+
+## [Unreleased]
+
+### Added
+
+- First release of Focus Tasks: an offline task tracker and focus timer for Android.
