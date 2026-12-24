@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Tests, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache the Android images Robolectric downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+
+      - name: Install SDK packages
+        run: scripts/setup-sdk.sh
+
+      # Runs every unit test and writes the screenshots at the same time.
+      - name: Unit tests and screenshots
+        run: scripts/screenshot.sh
+
+      - name: Lint and build (debug and minified release)
+        if: ${{ !cancelled() }}
+        run: scripts/build.sh
+
+      - name: Compile the end-to-end tests
+        if: ${{ !cancelled() }}
+        run: scripts/gw :app:assembleDebugAndroidTest
+
+      - name: Database schema is committed
+        if: ${{ !cancelled() }}
+        run: |
+          if [[ -n "$(git status --porcelain app/schemas)" ]]; then
+            echo "::error::The Room schema changed. Commit app/schemas and add a migration."
+            git status --porcelain app/schemas
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: build/screenshots/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: apks
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn

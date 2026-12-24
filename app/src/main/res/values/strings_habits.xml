@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habits_title">Habits</string>
+    <string name="habit_detail_title">Habit</string>
+    <string name="habit_editor_title">Habit</string>
+    <string name="habits_summary">Small things you do again and again</string>
+</resources>

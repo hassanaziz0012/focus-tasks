@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A blossom whose petals are the ticks of a timer, three of them still to go, around a done task. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54.00,32.00L54.00,24.50"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M65.00,34.95L68.75,28.45"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M73.05,43.00L79.55,39.25"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M76.00,54.00L83.50,54.00"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M73.05,65.00L79.55,68.75"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M65.00,73.05L68.75,79.55"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M54.00,76.00L54.00,83.50"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M43.00,73.05L39.25,79.55"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M34.95,65.00L28.45,68.75"
+        android:strokeAlpha="1"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M32.00,54.00L24.50,54.00"
+        android:strokeAlpha="0.35"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M34.95,43.00L28.45,39.25"
+        android:strokeAlpha="0.35"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M43.00,34.95L39.25,28.45"
+        android:strokeAlpha="0.35"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M45.5,54.5L51.5,60.5L63,48.5"
+        android:strokeColor="#FF3A2200"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6" />
+</vector>

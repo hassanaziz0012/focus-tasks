@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="strict_settings_title">Strict mode</string>
+    <string name="strict_apps_title">Apps</string>
+    <string name="strict_settings_summary">Keep distractions out while you focus</string>
+</resources>

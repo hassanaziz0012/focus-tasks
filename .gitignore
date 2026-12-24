@@ -1,0 +1,30 @@
+# Build
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+*.hprof
+captures/
+.cxx/
+
+# Local
+local.properties
+.idea/
+*.iml
+.DS_Store
+.env
+.env.*
+
+# Signing: never commit keys
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+keystore.properties
+signing/
+
+# Agents
+.claude/worktrees/
+.claude/settings.local.json

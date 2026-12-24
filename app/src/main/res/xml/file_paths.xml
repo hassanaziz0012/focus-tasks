@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- feature/update: the downloaded APK, handed to the installer -->
+    <cache-path name="updates" path="updates/" />
+    <!-- feature/reports: report images to share -->
+    <cache-path name="shared" path="shared/" />
+</paths>

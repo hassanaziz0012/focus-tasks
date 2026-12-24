@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="general_settings_title">General</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="notification_settings_title">Notifications</string>
+    <string name="permissions_title">Permissions</string>
+    <string name="about_title">About</string>
+    <string name="licenses_title">Licences</string>
+    <string name="general_settings_summary">Start of week and day, what is shown</string>
+    <string name="appearance_summary">Colours and dark mode</string>
+    <string name="notification_settings_summary">Reminders and daily plan</string>
+    <string name="permissions_summary">What the app may do, and why</string>
+    <string name="about_summary">Version, source and licences</string>
+    <string name="more_title">More</string>
+    <string name="more_group_extras">Extras</string>
+    <string name="more_group_preferences">Preferences</string>
+    <string name="more_group_data">Your data and the app</string>
+</resources>
