@@ -99,14 +99,14 @@ Offline Android clone of the features of Focus To-Do (SuperElement). Tick an ite
 
 ## Strict mode
 
-- [ ] X1 (FTD) Strict mode selector with an Off setting, reachable from the timer screen.
-- [ ] X2 (FTD) Block chosen apps during focus: opening one shows a blocking screen (the original calls its list an app whitelist; ours supports X3 both ways).
-- [ ] X3 (own) Choose blocklist or allowlist mode from a searchable installed-app list.
-- [ ] X4 (FTD) Flip phone: focus only proceeds while the phone is face down; turning it over fails or pauses the session after a warned grace period.
-- [ ] X5 (FTD) Prohibit exit: leaving the app during focus warns, then fails the pomodoro if not back within the grace period.
-- [ ] X6 (own) Each permission (usage access, overlay, notifications, exact alarm, etc.) is explained before it is requested, with a working fallback if denied.
-- [ ] X7 (own) Phone calls, alarms, the launcher-less system UI and an emergency exit never trap the user or wrongly fail a session.
-- [ ] X8 (own) Blocking ends immediately at break, stop or finish, and resumes correctly after process death.
+- [x] X1 (FTD) Strict mode selector with an Off setting, reachable from the timer screen.
+- [x] X2 (FTD) Block chosen apps during focus: opening one shows a blocking screen (the original calls its list an app whitelist; ours supports X3 both ways).
+- [x] X3 (own) Choose blocklist or allowlist mode from a searchable installed-app list.
+- [x] X4 (FTD) Flip phone: focus only proceeds while the phone is face down; turning it over fails or pauses the session after a warned grace period.
+- [x] X5 (FTD) Prohibit exit: leaving the app during focus warns, then fails the pomodoro if not back within the grace period.
+- [x] X6 (own) Each permission (usage access, overlay, notifications, exact alarm, etc.) is explained before it is requested, with a working fallback if denied.
+- [x] X7 (own) Phone calls, alarms, the launcher-less system UI and an emergency exit never trap the user or wrongly fail a session.
+- [x] X8 (own) Blocking ends immediately at break, stop or finish, and resumes correctly after process death.
 
 ## Rewards (forest)
 
