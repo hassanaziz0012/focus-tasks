@@ -1,6 +1,5 @@
 package app.focustasks.feature.strict
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -100,7 +99,7 @@ class StrictNotifier(private val context: Context, private val time: TimeSource)
         .setContentIntent(DeepLink.Timer.pendingIntent(context))
         .setAutoCancel(true)
 
-    @SuppressLint(Manifest.permission.POST_NOTIFICATIONS)
+    @SuppressLint("MissingPermission") // Checked by AppPermission.
     private fun post(tag: String, builder: NotificationCompat.Builder) {
         if (AppPermission.NOTIFICATIONS.isGranted(context)) notifications.notify(tag, NotificationIds.STRICT, builder.build())
     }

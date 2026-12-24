@@ -45,8 +45,8 @@
     <string name="strict_missing_notifications">Warnings can\'t be shown. Your phone only vibrates.</string>
 
     <!-- App list -->
-    <string name="strict_type_block">Block these</string>
-    <string name="strict_type_allow">Allow only these</string>
+    <string name="strict_type_block">Block</string>
+    <string name="strict_type_allow">Allow only</string>
     <string name="strict_type_block_text">The apps you pick are blocked while you focus.</string>
     <string name="strict_type_allow_text">Everything else is blocked while you focus. Phone, clock, settings and home screen always work.</string>
     <string name="strict_apps_search">Search apps</string>

@@ -106,10 +106,18 @@ class AndroidStrictWorld(
     override fun faceDown(): Boolean? = flip.faceDown
 
     /** Needs no permission: the audio mode shows calls, including internet calls, and the alarm stream shows alarms. */
-    override fun interrupted(): Boolean = when (audio.mode) {
-        AudioManager.MODE_NORMAL, AudioManager.MODE_INVALID, AudioManager.MODE_CURRENT ->
-            audio.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
-        else -> true
+    override fun interrupted(): Boolean = audio.mode in CALL_MODES ||
+        audio.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
+
+    private companion object {
+        val CALL_MODES = setOf(
+            AudioManager.MODE_RINGTONE,
+            AudioManager.MODE_IN_CALL,
+            AudioManager.MODE_IN_COMMUNICATION,
+            4, // MODE_CALL_SCREENING, since Android 11
+            5, // MODE_CALL_REDIRECT, since Android 13
+            6, // MODE_COMMUNICATION_REDIRECT, since Android 13
+        )
     }
 }
 

@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -117,7 +118,7 @@ fun rememberPermissionRequester(): PermissionRequester {
 @Composable
 fun rememberMissingPermissions(permissions: List<AppPermission>): List<AppPermission> {
     val context = LocalContext.current
-    var looks by remember { mutableStateOf(0) }
+    var looks by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         looks++
         onPauseOrDispose {}

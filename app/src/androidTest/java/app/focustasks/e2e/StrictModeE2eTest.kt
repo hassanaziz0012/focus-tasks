@@ -114,11 +114,11 @@ class StrictModeE2eTest : E2eTest() {
     @Test
     fun aBlockedAppIsCoveredUntilTheFocusEnds() {
         val app = someApp()
-        runBlocking { container.strictApps.set(app.packageName, app.label, AppListType.BLOCK, listed = true) }
-        focus(StrictSettings(enabled = true, blockApps = true, penalty = StrictPenalty.WARN))
+        // An empty allow list: some apps go straight on to another one, such as a sign-in screen, which is blocked as well.
+        focus(StrictSettings(enabled = true, blockApps = true, listType = AppListType.ALLOW, penalty = StrictPenalty.WARN))
         device.pressHome()
         open(app.packageName)
-        val title = By.text("${app.label} can wait")
+        val title = By.textEndsWith("can wait")
         assertTrue("Blocking screen for ${app.packageName}", device.wait(Until.hasObject(title), 15_000))
         assertTrue(controller.state.value.isFocusing)
         runBlocking { controller.stop() }

@@ -170,7 +170,7 @@ class StrictScreensTest : ScreenTest() {
 
         // Each mode has its own list.
         scrollTo(StrictAppsTags.LIST_TYPE)
-        compose.onNodeWithText("Allow only these").performClick()
+        compose.onNodeWithText("Allow only").performClick()
         waitFor { strict.listType == AppListType.ALLOW }
         waitForList(AppListType.ALLOW)
     }

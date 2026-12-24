@@ -8,5 +8,7 @@ All notable changes to Focus Tasks are listed here. The format follows
 
 ### Added
 
+- Strict mode: while a pomodoro runs, block chosen apps, keep the phone face down or stay in the app. You are always warned first and can always end your focus.
+- A permissions screen that says what each permission is for and what works without it.
 - First release of Focus Tasks: an offline task tracker and focus timer for Android.
 - Update from inside the app: it checks GitHub, shows what changed, and verifies the download before installing.
