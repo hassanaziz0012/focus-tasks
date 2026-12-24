@@ -80,7 +80,11 @@ class TasksFlowTest : ScreenTest() {
 
     private fun eventually(what: () -> String = { "condition" }, condition: () -> Boolean) {
         try {
-            compose.waitUntil(10_000, condition)
+            compose.waitUntil(10_000) {
+                // Saving hops over the main looper, which only runs when something asks for it.
+                compose.waitForIdle()
+                condition()
+            }
         } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
             throw AssertionError("never happened: ${what()}", e)
         }

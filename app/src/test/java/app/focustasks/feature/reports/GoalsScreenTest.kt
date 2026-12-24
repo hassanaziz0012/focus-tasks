@@ -15,7 +15,6 @@ import app.focustasks.testing.ScreenTest
 import app.focustasks.testing.seedTestData
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class GoalsScreenTest : ScreenTest() {
@@ -36,12 +35,13 @@ class GoalsScreenTest : ScreenTest() {
         compose.onNodeWithText("1 h", substring = false).assertDoesNotExist()
         compose.onNodeWithText("60 min").performClick()
         compose.onNodeWithTag(CommonTags.CONFIRM).performClick()
-        assertEquals(60, target(GoalMetric.FOCUS_MINUTES))
+        waitFor { target(GoalMetric.FOCUS_MINUTES) == 60 }
 
         compose.onNodeWithContentDescription("Increase Daily pomodoros").performScrollTo().performClick()
-        assertEquals(1, target(GoalMetric.POMODOROS))
+        waitFor { target(GoalMetric.POMODOROS) == 1 }
 
         compose.onNodeWithTag(GoalsTags.day(container.time.today())).performScrollTo().performClick()
+        compose.awaitTag(GoalsTags.SELECTED)
         compose.onNodeWithTag(GoalsTags.SELECTED).assertIsDisplayed()
         compose.onNodeWithContentDescription("Goal met", substring = true).assertExists()
     }

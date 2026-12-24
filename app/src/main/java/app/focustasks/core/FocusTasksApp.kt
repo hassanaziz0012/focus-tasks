@@ -15,6 +15,11 @@ open class FocusTasksApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Channels.createAll(this)
+        startWork()
+    }
+
+    /** Local tests switch this off, so the app's own container cannot touch the alarms of the one under test. */
+    protected open fun startWork() {
         container.appScope.launch { container.onAppStart() }
     }
 }

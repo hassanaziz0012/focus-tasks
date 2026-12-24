@@ -53,7 +53,7 @@ class RecordsScreenTest : ScreenTest() {
         compose.onNodeWithTag(EditorTags.option(data.laundryTask)).performClick()
         compose.onNodeWithTag(EditorTags.NOTE).performScrollTo().performTextInput("by hand")
         compose.onNodeWithTag(EditorTags.SAVE).performScrollTo().performClick()
-        compose.waitUntil(5_000) { records().size == before + 1 }
+        compose.waitUntil(5_000) { compose.waitForIdle(); records().size == before + 1 }
 
         val added = records().single { it.manual }
         assertEquals(data.laundryTask, added.taskId)
@@ -116,7 +116,7 @@ class RecordsScreenTest : ScreenTest() {
         compose.onNodeWithTag(EditorTags.DELETE).performClick()
         compose.onNodeWithText("Delete this record?").assertIsDisplayed()
         compose.onNodeWithTag(CommonTags.CONFIRM).performClick()
-        compose.waitUntil(5_000) { records().none { it.id == id } }
+        compose.waitUntil(5_000) { compose.waitForIdle(); records().none { it.id == id } }
     }
 
     @Test

@@ -48,6 +48,8 @@ class TestContainer(
 
 /** What Robolectric starts instead of the real app: `context.appContainer` is on fakes and nothing runs at start. */
 class RobolectricTestApp : FocusTasksApp() {
+    override fun startWork() = Unit
+
     override fun createOverrides(): ContainerOverrides {
         val clock = FakeTimeSource()
         return ContainerOverrides(
