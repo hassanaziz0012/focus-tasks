@@ -11,9 +11,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.focustasks.core.nav.AmbientSoundDest
 import app.focustasks.core.nav.FullScreenTimerDest
 import app.focustasks.core.nav.Navigator
-import app.focustasks.core.nav.StrictSettingsDest
 import app.focustasks.core.nav.TimerSettingsDest
 import app.focustasks.core.ui.appViewModel
+import app.focustasks.feature.strict.StrictModeChip
 
 /** The timer tab. */
 @Composable
@@ -28,6 +28,7 @@ fun TimerRoute(navigator: Navigator) {
             state = state,
             now = rememberNow(state.timer),
             alarmsMayBeLate = !permissions.exactAlarms,
+            strictChip = { StrictModeChip(navigator) },
             actions = TimerActions(
                 onStart = {
                     permissions.beforeFirstStart {
@@ -45,7 +46,6 @@ fun TimerRoute(navigator: Navigator) {
                 onPickTask = { picking = true },
                 onTaskCompleted = viewModel::setTaskCompleted,
                 onFullScreen = { navigator.navigate(FullScreenTimerDest) },
-                onStrict = { navigator.navigate(StrictSettingsDest) },
                 onSound = { navigator.navigate(AmbientSoundDest) },
                 onSettings = { navigator.navigate(TimerSettingsDest) },
                 onFixAlarms = permissions.askExactAlarms,

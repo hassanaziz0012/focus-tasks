@@ -76,6 +76,7 @@ fun UpdatesRoute(navigator: Navigator) {
             ifDenied = stringResource(R.string.updates_permission_denied),
             onContinue = {
                 askedSettings = true
+                container.strictModule.guard.excuseLeaving()
                 val page = AppPermission.INSTALL_UPDATES.settingsIntent(context)
                 try {
                     context.startActivity(page)

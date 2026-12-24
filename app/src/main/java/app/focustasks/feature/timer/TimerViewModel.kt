@@ -33,7 +33,6 @@ data class TimerUiState(
     val task: LinkedTask? = null,
     val todayMillis: Long = 0,
     val todayPomodoros: Int = 0,
-    val strictEnabled: Boolean = false,
 )
 
 /** What the user was already asked, so that we do not nag. */
@@ -50,7 +49,7 @@ class TimerViewModel(private val container: AppContainer) : ViewModel() {
         container.settings.settings,
         controller.state.map { container.time.today() }.distinctUntilChanged().flatMapLatest { container.sessions.observeTotals(it, it) },
     ) { (timer, upcoming, task), settings, today: FocusTotals ->
-        TimerUiState(timer, settings.timer, upcoming, task, today.focusedMillis, today.pomodoros, settings.strict.enabled)
+        TimerUiState(timer, settings.timer, upcoming, task, today.focusedMillis, today.pomodoros)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),

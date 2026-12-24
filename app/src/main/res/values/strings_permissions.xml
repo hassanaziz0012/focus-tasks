@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_intro">Everything stays on this phone. The app only goes online to look for its own updates.</string>
+    <string name="permissions_allowed">Allowed</string>
+    <string name="permissions_not_allowed">Not allowed</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_restricted_hint">If Android says this setting is restricted: open the app info of Focus Tasks, tap the menu at the top and choose “Allow restricted settings”.</string>
+
+    <string name="permission_notifications">Notifications</string>
+    <string name="permission_notifications_summary">Running timer, reminders and warnings</string>
+    <string name="permission_notifications_why">To show the running timer, tell you when a pomodoro ends, remind you of tasks and warn you before strict mode ends your focus. The app does not read notifications of other apps.</string>
+    <string name="permission_notifications_denied">Without it the timer still works, but you see nothing while the app is closed. Strict mode can then only vibrate.</string>
+
+    <string name="permission_alarms">Alarms and reminders</string>
+    <string name="permission_alarms_summary">End the timer exactly on time</string>
+    <string name="permission_alarms_why">To end a pomodoro and show reminders exactly on time, even when the phone is asleep. The app does not read or change your own alarms.</string>
+    <string name="permission_alarms_denied">Without it alarms can come several minutes late.</string>
+
+    <string name="permission_usage">Usage access</string>
+    <string name="permission_usage_summary">See which app is open, to block it</string>
+    <string name="permission_usage_why">To block apps, strict mode has to know which app is open. It looks at the name of the app in front, only while a pomodoro runs with app blocking on. It does not see what you do in an app, stores nothing, and nothing leaves your phone.</string>
+    <string name="permission_usage_denied">Without it apps can\'t be blocked. Flip phone and Stay in the app work without it.</string>
+
+    <string name="permission_overlay">Display over other apps</string>
+    <string name="permission_overlay_summary">Blocking screen and floating timer</string>
+    <string name="permission_overlay_why">To put the blocking screen over an app you want to stay away from, and to show the floating timer if you turn it on. The app does not read your screen, and nothing leaves your phone.</string>
+    <string name="permission_overlay_denied">Without it blocked apps stay visible. You get a warning with a countdown instead.</string>
+
+    <string name="permission_install">Install updates</string>
+    <string name="permission_install_summary">Open Android\'s installer for a new version</string>
+    <string name="permission_install_why">To install new versions of Focus Tasks that you download in the app. Android asks you to confirm each one. The app only opens files from its own releases, after checking them.</string>
+    <string name="permission_install_denied">Without it you can still download new versions from the project page yourself.</string>
+
+    <string name="permission_battery">Unrestricted battery use</string>
+    <string name="permission_battery_summary">Keep long timers running</string>
+    <string name="permission_battery_why">Some phones stop apps that run for long in the background. This keeps the timer and strict mode alive until your pomodoro ends. It gives access to no data.</string>
+    <string name="permission_battery_denied">Without it most phones work fine. Allow it if your timer stops by itself.</string>
+</resources>

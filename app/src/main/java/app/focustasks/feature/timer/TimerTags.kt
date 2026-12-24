@@ -20,7 +20,6 @@ object TimerTags {
     const val STOP_CANCEL = "timer_stop_cancel"
     const val FULL_SCREEN = "timer_full_screen"
     const val EXIT_FULL_SCREEN = "timer_exit_full_screen"
-    const val STRICT = "timer_strict"
     const val SOUND = "timer_sound"
     const val SETTINGS = "timer_settings"
     const val ALARM_WARNING = "timer_alarm_warning"

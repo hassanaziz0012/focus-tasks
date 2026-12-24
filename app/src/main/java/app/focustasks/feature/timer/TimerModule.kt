@@ -151,6 +151,13 @@ class TimerModule(private val container: AppContainer) : FeatureModule {
     }
 
     override suspend fun onSystemEvent(event: SystemEvent) {
+        if (event == SystemEvent.BEFORE_RESTORE) {
+            // Everything about the old data has to be written before it is replaced. Stopping also cancels the alarms.
+            controller.stop()
+            controller.linkTask(FocusLink.None)
+            awaitDelivered()
+            return
+        }
         // Alarms are gone after a boot or update, are set to the wall clock, and may have been inexact until now. Boot and
         // update also allow a foreground service that could not start in the background. At any other event it is harmless.
         engine?.catchUp()

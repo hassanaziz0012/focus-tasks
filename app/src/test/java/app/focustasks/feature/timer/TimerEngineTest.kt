@@ -333,6 +333,18 @@ class TimerEngineTest {
         eventually("Focus, paused") { titleOf(NotificationIds.TIMER) }
     }
 
+    @Test
+    fun `restoring a backup finds the timer stopped and unlinked`() {
+        val task = runBlocking { container.tasks.create(NewTask("Read")) }
+        run { timer.startFocus(FocusLink(taskId = task)) }
+        clock.advanceMinutes(5)
+        runBlocking { container.onSystemEvent(SystemEvent.BEFORE_RESTORE) }
+        assertEquals(TimerStatus.IDLE, state.status)
+        assertEquals(FocusLink.None, state.link)
+        assertTrue(alarms.isEmpty())
+        assertEquals("already written", 1, sessions().size)
+    }
+
     // Notifications
 
     @Test

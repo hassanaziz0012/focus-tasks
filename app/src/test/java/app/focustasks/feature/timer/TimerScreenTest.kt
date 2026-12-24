@@ -31,19 +31,22 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.focustasks.core.nav.AmbientSoundDest
 import app.focustasks.core.nav.FullScreenTimerDest
 import app.focustasks.core.nav.RecordingNavigator
-import app.focustasks.core.nav.StrictSettingsDest
 import app.focustasks.core.nav.TimerDest
 import app.focustasks.core.nav.TimerSettingsDest
 import app.focustasks.core.ui.components.CommonTags
 import app.focustasks.core.ui.theme.ProjectColor
 import app.focustasks.data.db.SessionStatus
 import app.focustasks.data.settings.ClockStyle
+import app.focustasks.data.settings.StrictSettings
 import app.focustasks.data.settings.TimerSettings
 import app.focustasks.domain.timer.FocusLink
 import app.focustasks.domain.timer.TimerMode
 import app.focustasks.domain.timer.TimerPhase
 import app.focustasks.domain.timer.TimerState
 import app.focustasks.domain.timer.TimerStatus
+import app.focustasks.feature.strict.StrictModeChip
+import app.focustasks.feature.strict.StrictStatus
+import app.focustasks.feature.strict.StrictTags
 import app.focustasks.feature.timer.engine.TimerAction
 import app.focustasks.feature.timer.floating.FloatingTimerContent
 import app.focustasks.testing.FakeTimeSource
@@ -222,8 +225,9 @@ class TimerScreenTest : ScreenTest() {
     @Test
     fun `the top buttons lead on`() {
         show { TimerRoute(navigator) }
-        listOf(TimerTags.STRICT, TimerTags.SOUND, TimerTags.FULL_SCREEN, TimerTags.SETTINGS).forEach { tap(it) }
-        assertEquals(listOf(StrictSettingsDest, AmbientSoundDest, FullScreenTimerDest, TimerSettingsDest), navigator.visited)
+        listOf(TimerTags.SOUND, TimerTags.FULL_SCREEN, TimerTags.SETTINGS).forEach { tap(it) }
+        assertEquals(listOf(AmbientSoundDest, FullScreenTimerDest, TimerSettingsDest), navigator.visited)
+        compose.onNodeWithTag(StrictTags.CHIP).assertIsDisplayed()
     }
 
     @Test
@@ -397,9 +401,10 @@ class TimerScreenTest : ScreenTest() {
     private fun Screen(timer: TimerState, settings: TimerSettings = TimerSettings(), task: LinkedTask? = this.task) =
         TimerBackdrop(settings.background, Modifier.fillMaxSize()) {
             TimerScreen(
-                TimerUiState(timer, settings, 25 * 60_000, task, 95 * 60_000, 3, strictEnabled = true),
+                TimerUiState(timer, settings, 25 * 60_000, task, 95 * 60_000, 3),
                 clock.stamp(),
                 TimerActions(),
+                strictChip = { StrictModeChip(StrictSettings(enabled = true, preventLeaving = true), StrictStatus(), {}) },
             )
         }
 

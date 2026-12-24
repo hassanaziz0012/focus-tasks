@@ -82,7 +82,7 @@ Offline Android clone of the features of Focus To-Do (SuperElement). Tick an ite
 - [x] F19 (FTD) Picture-in-Picture timer when leaving the app.
 - [x] F20 (FTD) Floating overlay timer with adjustable opacity.
 - [ ] F21 (FTD) Spoken announcement of remaining time (toggle). (built and tested with fakes; speech not heard on a device)
-- [ ] F22 (FTD) Manually add, edit and delete focus records.
+- [x] F22 (FTD) Manually add, edit and delete focus records.
 - [x] F23 (own) Changing the clock or time zone does not corrupt the remaining time or records.
 - [x] F24 (own) A floating or mini timer bar stays visible on other in-app screens and opens the timer.
 
@@ -99,14 +99,14 @@ Offline Android clone of the features of Focus To-Do (SuperElement). Tick an ite
 
 ## Strict mode
 
-- [ ] X1 (FTD) Strict mode selector with an Off setting, reachable from the timer screen.
-- [ ] X2 (FTD) Block chosen apps during focus: opening one shows a blocking screen (the original calls its list an app whitelist; ours supports X3 both ways).
-- [ ] X3 (own) Choose blocklist or allowlist mode from a searchable installed-app list.
-- [ ] X4 (FTD) Flip phone: focus only proceeds while the phone is face down; turning it over fails or pauses the session after a warned grace period.
-- [ ] X5 (FTD) Prohibit exit: leaving the app during focus warns, then fails the pomodoro if not back within the grace period.
-- [ ] X6 (own) Each permission (usage access, overlay, notifications, exact alarm, etc.) is explained before it is requested, with a working fallback if denied.
-- [ ] X7 (own) Phone calls, alarms, the launcher-less system UI and an emergency exit never trap the user or wrongly fail a session.
-- [ ] X8 (own) Blocking ends immediately at break, stop or finish, and resumes correctly after process death.
+- [x] X1 (FTD) Strict mode selector with an Off setting, reachable from the timer screen.
+- [x] X2 (FTD) Block chosen apps during focus: opening one shows a blocking screen (the original calls its list an app whitelist; ours supports X3 both ways).
+- [x] X3 (own) Choose blocklist or allowlist mode from a searchable installed-app list.
+- [x] X4 (FTD) Flip phone: focus only proceeds while the phone is face down; turning it over fails or pauses the session after a warned grace period.
+- [x] X5 (FTD) Prohibit exit: leaving the app during focus warns, then fails the pomodoro if not back within the grace period.
+- [x] X6 (own) Each permission (usage access, overlay, notifications, exact alarm, etc.) is explained before it is requested, with a working fallback if denied.
+- [x] X7 (own) Phone calls, alarms, the launcher-less system UI and an emergency exit never trap the user or wrongly fail a session.
+- [x] X8 (own) Blocking ends immediately at break, stop or finish, and resumes correctly after process death.
 
 ## Rewards (forest)
 
@@ -133,18 +133,18 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 
 ## Reports and analytics
 
-- [ ] A1 (FTD) Summary of total focus time, today, this week; pomodoros and tasks completed.
-- [ ] A2 (FTD) Day, week, month and year reports with previous/next navigation.
-- [ ] A3 (FTD) Focus time distribution by project (donut with duration and percentage).
-- [ ] A4 (FTD) Focus time ranking by task.
-- [ ] A5 (FTD) Gantt chart of focus sessions by time of day, coloured by project.
-- [ ] A6 (FTD) Focus time and completed-task trend charts, with averages.
-- [ ] A7 (FTD) Daily focus time goal, with a calendar showing progress and met days.
-- [ ] A8 (FTD) Chronological pomodoro records history.
-- [ ] A9 (FTD) Calendar view of tracked time.
-- [ ] A10 (own) Custom date range and filtering by project or tag.
-- [ ] A11 (FTD) Share a report or day schedule as an image.
-- [ ] A12 (own) Configurable start of week and start of day, applied to all views and reports.
+- [x] A1 (FTD) Summary of total focus time, today, this week; pomodoros and tasks completed.
+- [x] A2 (FTD) Day, week, month and year reports with previous/next navigation.
+- [x] A3 (FTD) Focus time distribution by project (donut with duration and percentage).
+- [x] A4 (FTD) Focus time ranking by task.
+- [x] A5 (FTD) Gantt chart of focus sessions by time of day, coloured by project.
+- [x] A6 (FTD) Focus time and completed-task trend charts, with averages.
+- [x] A7 (FTD) Daily focus time goal, with a calendar showing progress and met days.
+- [x] A8 (FTD) Chronological pomodoro records history.
+- [x] A9 (FTD) Calendar view of tracked time.
+- [x] A10 (own) Custom date range and filtering by project or tag.
+- [x] A11 (FTD) Share a report or day schedule as an image.
+- [ ] A12 (own) Configurable start of week and start of day, applied to all views and reports. (reports apply both and are tested; the settings screen and other views are not covered here)
 
 ## Widgets
 
@@ -175,11 +175,11 @@ The original only advertises habit building through recurring tasks ("Habit Trac
 
 ## Backup
 
-- [ ] B1 (FTD) Export all data (tasks, projects, folders, tags, records, habits, rewards, settings) to a user-chosen file.
-- [ ] B2 (own) Import that file, after confirmation, restoring an identical state.
-- [ ] B3 (own) Invalid, corrupt or newer-version files are rejected without changing existing data.
-- [ ] B4 (own) Export focus records and tasks as CSV.
-- [ ] B5 (own) Database migrations keep all data when the app is updated.
+- [x] B1 (FTD) Export all data (tasks, projects, folders, tags, records, habits, rewards, settings) to a user-chosen file.
+- [x] B2 (own) Import that file, after confirmation, restoring an identical state.
+- [x] B3 (own) Invalid, corrupt or newer-version files are rejected without changing existing data.
+- [x] B4 (own) Export focus records and tasks as CSV.
+- [x] B5 (own) Database migrations keep all data when the app is updated. (only schema version 1 exists; a test fails if it changes without a migration)
 
 ## Updater
 

@@ -78,7 +78,6 @@ class TimerActions(
     val onPickTask: () -> Unit = {},
     val onTaskCompleted: (Boolean) -> Unit = {},
     val onFullScreen: () -> Unit = {},
-    val onStrict: () -> Unit = {},
     val onSound: () -> Unit = {},
     val onSettings: () -> Unit = {},
     val onFixAlarms: () -> Unit = {},
@@ -91,6 +90,9 @@ fun TimerScreen(
     actions: TimerActions,
     modifier: Modifier = Modifier,
     alarmsMayBeLate: Boolean = false,
+    /** From other features: the strict mode chip and, during focus, the growing plant. */
+    strictChip: @Composable () -> Unit = {},
+    plant: @Composable () -> Unit = {},
 ) {
     AppScaffold(
         title = stringResource(R.string.timer_title),
@@ -101,12 +103,6 @@ fun TimerScreen(
             stringResource(R.string.timer_today_none)
         },
         actions = {
-            TopAction(
-                if (state.strictEnabled) R.drawable.ic_shield_fill else R.drawable.ic_shield,
-                stringResource(if (state.strictEnabled) R.string.timer_strict_on else R.string.timer_strict),
-                TimerTags.STRICT,
-                actions.onStrict,
-            )
             TopAction(R.drawable.ic_headphones, stringResource(R.string.timer_sound), TimerTags.SOUND, actions.onSound)
             TopAction(R.drawable.ic_fullscreen, stringResource(R.string.timer_full_screen), TimerTags.FULL_SCREEN, actions.onFullScreen)
             TopAction(R.drawable.ic_tune, stringResource(R.string.timer_settings_title), TimerTags.SETTINGS, actions.onSettings)
@@ -124,7 +120,7 @@ fun TimerScreen(
                     ) {
                         if (alarmsMayBeLate) LateAlarmCard(actions.onFixAlarms)
                         ModeSwitch(state.timer, actions.onMode)
-                        PhaseLine(state)
+                        PhaseLine(state, strictChip, plant)
                         TaskCard(state.task, actions)
                         TimerControls(state, now, actions)
                     }
@@ -139,7 +135,7 @@ fun TimerScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (alarmsMayBeLate) LateAlarmCard(actions.onFixAlarms)
                         ModeSwitch(state.timer, actions.onMode)
-                        PhaseLine(state)
+                        PhaseLine(state, strictChip, plant)
                     }
                     ClockPane(state, now, actions, Modifier.padding(vertical = 16.dp).fillMaxWidth().height(clock))
                     Column(
@@ -189,7 +185,7 @@ private fun ModeSwitch(timer: TimerState, onMode: (TimerMode) -> Unit) {
 }
 
 @Composable
-private fun PhaseLine(state: TimerUiState) {
+private fun PhaseLine(state: TimerUiState, strictChip: @Composable () -> Unit, plant: @Composable () -> Unit) {
     val timer = state.timer
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -200,6 +196,10 @@ private fun PhaseLine(state: TimerUiState) {
         )
         if (timer.mode == TimerMode.POMODORO && state.settings.breaksEnabled) {
             CycleDots(timer.completedInCycle, state.settings.longBreakEvery, timer)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (timer.isFocus && timer.isActive) plant()
+            strictChip()
         }
     }
 }
