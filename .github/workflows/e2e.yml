@@ -9,8 +9,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  # One group per commit: every merge gets its own full run.
+  group: e2e-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   emulator:
