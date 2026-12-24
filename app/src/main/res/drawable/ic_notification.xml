@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: only its alpha is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12.00,4.40L12.00,2.20M15.80,5.42L16.90,3.51M18.58,8.20L20.49,7.10M19.60,12.00L21.80,12.00M18.58,15.80L20.49,16.90M15.80,18.58L16.90,20.49M12.00,19.60L12.00,21.80M8.20,18.58L7.10,20.49M5.42,15.80L3.51,16.90M4.40,12.00L2.20,12.00M5.42,8.20L3.51,7.10M8.20,5.42L7.10,3.51"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+    <path
+        android:pathData="M8.8,12.2L11.1,14.5L15.4,10"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.2" />
+</vector>

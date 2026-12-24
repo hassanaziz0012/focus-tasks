@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Gradle wrapper for this repo. Sets ANDROID_HOME when unset and lets only ONE Gradle build run on
+# this machine at a time, across all git worktrees. Usage: scripts/gw <gradle args>
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [[ -z "${ANDROID_HOME:-}" ]]; then
+  for dir in /opt/android-sdk "$HOME/Android/Sdk" "$HOME/Library/Android/sdk"; do
+    if [[ -d "$dir" ]]; then export ANDROID_HOME="$dir"; break; fi
+  done
+fi
+if [[ -z "${ANDROID_HOME:-}" && ! -f "$root/local.properties" ]]; then
+  echo "No Android SDK found. Run scripts/setup-sdk.sh or set ANDROID_HOME." >&2
+  exit 1
+fi
+
+lock="$HOME/.cache/focus-tasks-gradle.lock"
+mkdir -p "$(dirname "$lock")"
+cd "$root"
+
+if command -v flock >/dev/null; then
+  # -o: Gradle must not inherit the lock, or its daemon would hold it for ever.
+  if ! flock -n "$lock" true; then echo "Waiting for another Gradle build to finish..." >&2; fi
+  exec flock -o "$lock" ./gradlew "$@"
+fi
+exec ./gradlew "$@"

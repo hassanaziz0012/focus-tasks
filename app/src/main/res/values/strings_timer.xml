@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timer_title">Timer</string>
+    <string name="full_screen_timer_title">Focus</string>
+    <string name="timer_settings_title">Timer settings</string>
+    <string name="timer_settings_summary">Lengths, breaks and clock style</string>
+</resources>

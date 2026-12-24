@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_settings_title">Sounds and vibration</string>
+    <string name="ambient_sound_title">White noise</string>
+    <string name="sound_settings_summary">Alarms, white noise and vibration</string>
+</resources>

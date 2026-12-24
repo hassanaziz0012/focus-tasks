@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">Tasks</string>
+    <string name="calendar_title">Calendar</string>
+    <string name="task_list_title">Tasks</string>
+    <string name="task_detail_title">Task</string>
+    <string name="task_search_title">Search</string>
+    <string name="quick_add_title">New task</string>
+    <string name="project_editor_title">Project</string>
+    <string name="folder_editor_title">Folder</string>
+    <string name="tags_title">Tags</string>
+    <string name="archived_projects_title">Archived projects</string>
+</resources>

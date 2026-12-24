@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reports_title">Reports</string>
+    <string name="focus_records_title">Focus records</string>
+    <string name="record_editor_title">Focus record</string>
+    <string name="goals_title">Goals</string>
+</resources>
