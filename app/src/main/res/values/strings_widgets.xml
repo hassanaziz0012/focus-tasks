@@ -1,3 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_tasks_label">Task checklist</string>
+    <string name="widget_tasks_description">Tick off today\'s tasks or one project</string>
+    <string name="widget_timer_label">Focus timer</string>
+    <string name="widget_timer_description">Time left, with start and pause</string>
+    <string name="widget_stats_label">Focus stats</string>
+    <string name="widget_stats_description">Focus time today and this month</string>
+    <plurals name="widget_tasks_left">
+        <item quantity="one">%d task left</item>
+        <item quantity="other">%d tasks left</item>
+    </plurals>
+    <plurals name="widget_pomodoros">
+        <item quantity="one">%d pomodoro</item>
+        <item quantity="other">%d pomodoros</item>
+    </plurals>
+    <string name="widget_add_task">Add a task</string>
+    <string name="widget_focus_on">Focus on %1$s</string>
+    <string name="widget_overdue">Overdue, %1$s</string>
+    <string name="widget_priority_high">High priority</string>
+    <string name="widget_empty_today">Nothing left for today</string>
+    <string name="widget_empty_project">No open tasks</string>
+    <string name="widget_project_missing">This project is gone. Add the widget again to pick another.</string>
+    <string name="widget_focus">Focus</string>
+    <string name="widget_short_break">Short break</string>
+    <string name="widget_long_break">Long break</string>
+    <string name="widget_stopwatch">Stopwatch</string>
+    <string name="widget_paused">Paused</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_resume">Resume</string>
+    <string name="widget_no_task">No task linked</string>
+    <string name="widget_focused_today">Focused today</string>
+    <string name="widget_no_focus">No focus yet this month</string>
+    <string name="widget_this_month">This month: %1$s</string>
+    <string name="widget_goal_minutes">%1$d of %2$d min goal</string>
+    <string name="widget_goal_pomodoros">%1$d of %2$d pomodoros</string>
+    <string name="widget_goal_tasks">%1$d of %2$d tasks</string>
+    <string name="widget_goal_met">Daily goal reached</string>
+    <string name="widget_config_title">Widget list</string>
+    <string name="widget_config_today">Due today and overdue</string>
+    <string name="widget_preview_task_one">Write the report</string>
+    <string name="widget_preview_task_two">Water the plants</string>
+    <string name="widget_preview_time" translatable="false">25:00</string>
+    <string name="widget_preview_duration">1 h 15 min</string>
 </resources>

@@ -139,9 +139,55 @@
         <!-- endregion feature/strict -->
 
         <!-- region feature/habits: reminder receivers -->
+        <receiver
+            android:name=".feature.habits.HabitReminderReceiver"
+            android:exported="false" />
         <!-- endregion feature/habits -->
 
         <!-- region feature/widgets: Glance receivers and configuration activities -->
+        <receiver
+            android:name=".feature.widgets.TasksWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_tasks_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tasks_info" />
+        </receiver>
+        <receiver
+            android:name=".feature.widgets.TimerWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_timer_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_timer_info" />
+        </receiver>
+        <receiver
+            android:name=".feature.widgets.StatsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_stats_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stats_info" />
+        </receiver>
+        <receiver
+            android:name=".feature.widgets.WidgetRefreshReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".feature.widgets.WidgetConfigActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- endregion feature/widgets -->
 
         <!-- region feature/update: install status receiver -->
