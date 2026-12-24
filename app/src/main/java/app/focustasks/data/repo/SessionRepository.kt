@@ -44,6 +44,9 @@ class SessionRepository(private val db: AppDatabase, private val time: TimeSourc
         dao.update(session.linkedTo(link).copy(updatedAt = time.nowMillis()))
     }
 
+    /** Saves an edited record without touching what it is linked to, so names of deleted tasks survive. */
+    suspend fun updateKeepingLink(session: FocusSessionEntity) = dao.update(session.copy(updatedAt = time.nowMillis()))
+
     suspend fun delete(id: Long) = dao.delete(id)
 
     /** Ids of rows that no longer exist are dropped; without a live link the old snapshot names stay. */
