@@ -125,6 +125,17 @@
         <!-- endregion feature/sound -->
 
         <!-- region feature/strict: blocking screen -->
+        <!-- Its own task, so that going back never lands in the app's other screens -->
+        <activity
+            android:name=".feature.strict.BlockActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=".strict" />
+        <receiver
+            android:name=".feature.strict.StrictActionReceiver"
+            android:exported="false" />
         <!-- endregion feature/strict -->
 
         <!-- region feature/habits: reminder receivers -->

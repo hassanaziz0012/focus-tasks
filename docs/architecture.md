@@ -80,8 +80,9 @@ keep it to the smallest possible edit and say so in your report.
 | Run at start, boot, app update, clock change | Override `onAppStart()` / `onSystemEvent()` in your module. `SystemEventReceiver` is the only boot receiver |
 | Add a row to the More tab | Add it to your module's `moreEntries` |
 | Open the app from a notification or widget | `DeepLink.Task(id).pendingIntent(context)` and friends |
+| Send the user to a system screen (settings, file picker, share sheet) | Call `container.strictModule.guard.excuseLeaving()` first, or strict mode takes it for leaving the app |
 | Post a notification | Channel from `Channels`, id from `NotificationIds`, small icon `R.drawable.ic_notification` |
-| Ask for special access | `AppPermission.X.isGranted / runtimePermission / settingsIntent`, after `PermissionExplainerSheet` |
+| Ask for special access | `AppPermission.X.isGranted / runtimePermission / settingsIntent`, after `PermissionExplainerSheet`. `rememberPermissionRequester()` (feature/settings) does all of it with the texts in `PermissionInfo.kt` |
 | Add a manifest component | Inside your `region feature/x` in `AndroidManifest.xml`. Permissions are already declared |
 | Add a setting | Your section's file in `data/settings/`, with a default |
 | Read or write data | The repositories on `container`. Write tasks only through `TaskRepository`, so observers hear about it |
