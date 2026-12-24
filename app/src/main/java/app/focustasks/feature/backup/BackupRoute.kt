@@ -2,7 +2,6 @@
 
 package app.focustasks.feature.backup
 
-import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.focustasks.R
 import app.focustasks.core.nav.Navigator
+import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.appViewModel
 import app.focustasks.core.ui.components.AppScaffold
 import app.focustasks.core.ui.components.ConfirmDialog
@@ -49,6 +49,7 @@ import app.focustasks.core.ui.components.ContentMaxWidth
 import app.focustasks.core.ui.components.LinkRow
 import app.focustasks.core.ui.components.RowGroup
 import app.focustasks.core.ui.components.SectionHeader
+import app.focustasks.feature.strict.openOutside
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -79,10 +80,9 @@ fun BackupRoute(navigator: Navigator) {
     val tasks = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         uri?.let { viewModel.exportCsv(it, CsvKind.TASKS) }
     }
-    fun pick(launch: () -> Unit) = try {
-        launch()
-    } catch (e: ActivityNotFoundException) {
-        viewModel.noFileApp()
+    val guard = LocalAppContainer.current.strictModule.guard
+    fun pick(launch: () -> Unit) {
+        if (!guard.openOutside(launch)) viewModel.noFileApp()
     }
 
     BackupScreen(

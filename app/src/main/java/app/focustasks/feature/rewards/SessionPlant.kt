@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.focustasks.core.ui.LocalAppContainer
+import app.focustasks.data.settings.OptionalFeature
 import app.focustasks.domain.rewards.Species
 import kotlinx.coroutines.delay
 
@@ -30,8 +31,10 @@ fun rememberLivePlant(): LivePlant {
     val plant by remember { container.rewards.observeGrowingPlant() }.collectAsStateWithLifecycle(null)
     val withered by remember { engine.state.data }.collectAsStateWithLifecycle(RewardState())
     var elapsed by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(timer) {
-        if (!timer.isActive || !timer.isFocus) {
+    val settings by container.settings.settings.collectAsStateWithLifecycle()
+    val growing = settings.rewards.enabled
+    LaunchedEffect(timer, growing) {
+        if (!growing || !timer.isActive || !timer.isFocus) {
             elapsed = 0
             return@LaunchedEffect
         }
@@ -54,9 +57,11 @@ fun rememberLivePlant(): LivePlant {
     return LivePlant(species, ((points + minutes) / goal).coerceIn(0f, 1f), points, goal, false)
 }
 
-/** The plant of the running session, ready to drop into a screen. */
+/** The plant of the running session, ready to drop into a screen. Nothing when the forest is switched off or hidden. */
 @Composable
 fun SessionPlant(modifier: Modifier = Modifier) {
+    val settings by LocalAppContainer.current.settings.settings.collectAsStateWithLifecycle()
+    if (!settings.rewards.enabled || OptionalFeature.FOREST in settings.general.hiddenFeatures) return
     val plant = rememberLivePlant()
     RewardPlant(plant.growth, modifier.testTag(RewardTags.SESSION_PLANT), plant.species, plant.withered)
 }

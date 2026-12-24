@@ -12,6 +12,7 @@ import app.focustasks.core.nav.GoalsDest
 import app.focustasks.core.nav.Navigator
 import app.focustasks.core.ui.LocalAppContainer
 import app.focustasks.core.ui.appViewModel
+import app.focustasks.feature.strict.openOutside
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -48,7 +49,7 @@ fun ReportsRoute(navigator: Navigator) {
                 if (content != null) {
                     scope.launch {
                         val uri = withContext(container.dispatchers.io) { writeShareImage(context, content, palette) }
-                        shareImage(context, uri)
+                        container.strictModule.guard.openOutside { shareImage(context, uri) }
                     }
                 }
             },

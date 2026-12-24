@@ -129,6 +129,7 @@ class TasksE2eTest : E2eTest() {
         tap(TasksTags.NEW_PROJECT)
         waitForTag(EditorTags.NAME, TIMEOUT)
         compose.onNodeWithTag(EditorTags.NAME).performTextInput("Garden")
+        hideKeyboard()
         compose.onNodeWithTag(EditorTags.FOLDER).performScrollTo()
         tap(EditorTags.FOLDER)
         tap(EditorTags.folder(data.folder))

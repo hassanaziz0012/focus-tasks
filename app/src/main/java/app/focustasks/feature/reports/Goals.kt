@@ -48,6 +48,7 @@ import app.focustasks.core.ui.components.BoxRow
 import app.focustasks.core.ui.components.RowGroup
 import app.focustasks.core.ui.components.SectionHeader
 import app.focustasks.core.ui.formatDuration
+import app.focustasks.core.todayFlow
 import app.focustasks.data.db.GoalEntity
 import app.focustasks.data.db.GoalMetric
 import app.focustasks.data.db.GoalPeriod
@@ -108,8 +109,8 @@ class GoalsViewModel(private val container: AppContainer) : ViewModel() {
         container.observeReportData(),
         container.goals.observeGoals(),
         month,
-    ) { data, goals, shown ->
-        val today = container.time.today()
+        container.todayFlow(),
+    ) { data, goals, shown, today ->
         val calendar = container.reportCalendar()
         val daily = dailyTotals(data, calendar)
         val days = (1..shown.lengthOfMonth()).map { shown.withDayOfMonth(it) }.associateWith { goalDay(goals, daily, it) }

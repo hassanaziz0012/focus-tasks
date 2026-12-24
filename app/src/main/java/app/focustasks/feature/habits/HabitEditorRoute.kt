@@ -1,7 +1,5 @@
 package app.focustasks.feature.habits
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -35,6 +33,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,12 +50,12 @@ import app.focustasks.core.ui.components.ColorPicker
 import app.focustasks.core.ui.components.ContentMaxWidth
 import app.focustasks.core.ui.components.IconPicker
 import app.focustasks.core.ui.components.NumberStepper
-import app.focustasks.core.ui.components.PermissionExplainerSheet
 import app.focustasks.core.ui.components.SectionHeader
 import app.focustasks.core.ui.timeText
 import app.focustasks.data.db.HabitFocusLink
 import app.focustasks.data.db.HabitSchedule
 import app.focustasks.domain.habits.HabitRules
+import app.focustasks.feature.settings.rememberPermissionRequester
 import java.time.format.TextStyle
 
 /** Creates a habit when [habitId] is null. */
@@ -64,37 +63,20 @@ import java.time.format.TextStyle
 fun HabitEditorRoute(habitId: Long?, navigator: Navigator) {
     val viewModel = appViewModel(key = "habit-editor-$habitId") { HabitEditorViewModel(it, habitId) }
     val context = LocalContext.current
-    var explain by remember { mutableStateOf(false) }
-    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val permissions = rememberPermissionRequester()
     HabitEditorScreen(
         isNew = habitId == null,
         form = viewModel.form,
         choices = viewModel.choices,
         onChange = { next ->
-            if (next.reminders.size > viewModel.form.reminders.size && !AppPermission.NOTIFICATIONS.isGranted(context)) explain = true
+            if (next.reminders.size > viewModel.form.reminders.size && !AppPermission.NOTIFICATIONS.isGranted(context)) {
+                permissions.request(listOf(AppPermission.NOTIFICATIONS))
+            }
             viewModel.edit(next)
         },
         onSave = { viewModel.save(navigator::back) },
         onBack = navigator::back,
     )
-    if (explain) {
-        PermissionExplainerSheet(
-            icon = R.drawable.ic_notifications,
-            title = stringResource(R.string.habit_permission_title),
-            why = stringResource(R.string.habit_permission_why),
-            ifDenied = stringResource(R.string.habit_permission_denied),
-            onContinue = {
-                explain = false
-                val runtime = AppPermission.NOTIFICATIONS.runtimePermission
-                if (runtime != null) {
-                    request.launch(runtime)
-                } else {
-                    runCatching { context.startActivity(AppPermission.NOTIFICATIONS.settingsIntent(context)) }
-                }
-            },
-            onDismiss = { explain = false },
-        )
-    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -171,7 +153,7 @@ fun HabitEditorScreen(
                         onValueChange = { onChange(form.copy(timesPerWeek = it)) },
                         range = 1..7,
                         label = stringResource(R.string.habit_schedule_weekly),
-                        valueText = stringResource(R.string.habit_times_week, form.timesPerWeek),
+                        valueText = pluralStringResource(R.plurals.habit_times_week, form.timesPerWeek, form.timesPerWeek),
                         modifier = inset,
                     )
                 }

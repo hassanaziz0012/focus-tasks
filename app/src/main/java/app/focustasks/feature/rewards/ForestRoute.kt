@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +49,9 @@ import app.focustasks.core.ui.appViewModel
 import app.focustasks.core.ui.components.AppScaffold
 import app.focustasks.core.ui.components.ChoiceGroup
 import app.focustasks.core.ui.components.ContentMaxWidth
+import app.focustasks.core.ui.components.RowPosition
 import app.focustasks.core.ui.components.SectionHeader
+import app.focustasks.core.ui.components.SwitchRow
 import app.focustasks.core.ui.dayText
 import app.focustasks.data.db.RewardEntryEntity
 import app.focustasks.domain.rewards.GrowthStage
@@ -65,6 +68,7 @@ fun ForestRoute(navigator: Navigator) {
         onCollect = viewModel::collect,
         onPeriod = viewModel::selectPeriod,
         onStep = viewModel::step,
+        onEnabled = viewModel::setEnabled,
         onSpecies = { navigator.navigate(SpeciesDest) },
         onLog = { navigator.navigate(RewardLogDest) },
         onAchievements = { navigator.navigate(AchievementsDest) },
@@ -79,6 +83,7 @@ fun ForestScreen(
     onCollect: (List<RewardEntryEntity>) -> Unit,
     onPeriod: (ForestPeriod) -> Unit,
     onStep: (Int) -> Unit,
+    onEnabled: (Boolean) -> Unit,
     onSpecies: () -> Unit,
     onLog: () -> Unit,
     onAchievements: () -> Unit,
@@ -102,6 +107,19 @@ fun ForestScreen(
             if (state.pending.isNotEmpty()) item { Constrained { PendingPoints(state.pending, onCollect) } }
             item { Constrained { GrowingCard(plant, state, onSpecies) } }
             item { Constrained { ForestSection(state, onPeriod, onStep) } }
+            item {
+                Constrained {
+                    SwitchRow(
+                        position = RowPosition(0, 1),
+                        title = stringResource(R.string.garden_enabled),
+                        summary = stringResource(R.string.garden_enabled_summary),
+                        icon = R.drawable.ic_eco,
+                        checked = state.enabled,
+                        onCheckedChange = onEnabled,
+                        modifier = Modifier.testTag(RewardTags.ENABLED),
+                    )
+                }
+            }
         }
     }
 }
@@ -163,7 +181,7 @@ private fun PendingPoints(pending: List<RewardEntryEntity>, onCollect: (List<Rew
             Text(stringResource(R.string.garden_waiting), style = MaterialTheme.typography.titleSmallEmphasized)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 pending.take(MAX_DROPS).forEach { entry ->
-                    val description = stringResource(R.string.garden_collect_one, entry.points)
+                    val description = pluralStringResource(R.plurals.garden_collect_one, entry.points, entry.points)
                     Button(
                         onClick = { onCollect(listOf(entry)) },
                         shapes = ButtonDefaults.shapes(),
@@ -223,7 +241,13 @@ private fun GrowingCard(plant: LivePlant, state: ForestUiState, onSpecies: () ->
             }
             LinearWavyProgressIndicator(progress = { plant.growth }, modifier = Modifier.fillMaxWidth())
             Text(
-                if (plant.withered) stringResource(R.string.garden_withered) else stringResource(R.string.garden_hint),
+                stringResource(
+                    when {
+                        !state.enabled -> R.string.garden_paused
+                        plant.withered -> R.string.garden_withered
+                        else -> R.string.garden_hint
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

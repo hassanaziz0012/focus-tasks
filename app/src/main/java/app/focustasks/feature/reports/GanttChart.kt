@@ -98,7 +98,9 @@ private fun Axis(timeline: Timeline, calendar: ReportCalendar, labelWidth: andro
         Modifier.fillMaxWidth().padding(start = labelWidth).clearAndSetSemantics { },
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        (0..4).forEach { quarter ->
+        // Large text has room for the start and the middle only.
+        val large = !timeline.hourly && LocalDensity.current.fontScale > 1.3f
+        (if (large) listOf(0, 2) else (0..4).toList()).forEach { quarter ->
             val text = if (timeline.hourly) {
                 ":%02d".format(quarter * 15 % 60)
             } else {
@@ -109,6 +111,7 @@ private fun Axis(timeline: Timeline, calendar: ReportCalendar, labelWidth: andro
                 style = MaterialTheme.typography.labelSmall.tabularDigits(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                modifier = if (large) Modifier.weight(1f) else Modifier,
             )
         }
     }

@@ -1,5 +1,6 @@
 package app.focustasks.feature.sound
 
+import androidx.annotation.VisibleForTesting
 import app.focustasks.R
 import app.focustasks.core.AppContainer
 import app.focustasks.core.FeatureModule
@@ -17,10 +18,14 @@ class SoundModule(private val container: AppContainer) : FeatureModule {
             settings = container.settings,
             time = container.time,
             millisPerMinute = container.overrides.millisPerMinute,
-            outputs = androidSoundOutputs(context),
+            outputs = testOutputs ?: androidSoundOutputs(context),
             spokenRemaining = { context.resources.getQuantityString(R.plurals.minutes_left, it, it) },
         )
     }
+
+    /** Set before the first use to hear nothing and check everything. */
+    @VisibleForTesting
+    internal var testOutputs: SoundOutputs? = null
 
     val player: SoundPlayer get() = controller
 

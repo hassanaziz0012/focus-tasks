@@ -3,6 +3,7 @@ package app.focustasks.feature.habits
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.focustasks.core.AppContainer
+import app.focustasks.core.todayFlow
 import app.focustasks.data.db.HabitCheckInEntity
 import app.focustasks.data.db.HabitEntity
 import app.focustasks.data.db.HabitFocusLink
@@ -15,6 +16,9 @@ import app.focustasks.domain.tasks.TaskScope
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -56,21 +60,20 @@ class HabitsViewModel(private val container: AppContainer) : ViewModel() {
         container.habits.observeActive(),
         container.habits.observeArchived(),
         container.habits.observeCheckIns(FIRST_DAY, LAST_DAY),
-        container.tasks.observe(TaskScope.Smart(SmartList.TODAY)),
-    ) { active, archived, checkIns, tasks ->
+        container.todayFlow().flatMapLatest { today -> container.tasks.observe(TaskScope.Smart(SmartList.TODAY), today).map { today to it } },
+        container.settings.settings.map { it.general.firstDayOfWeek() }.distinctUntilChanged(),
+    ) { active, archived, checkIns, (today, tasks), weekStart ->
         val byHabit = checkIns.groupBy { it.habitId }
         HabitsUiState(
             loading = false,
-            habits = active.map { row(it.habit, byHabit[it.habit.id].orEmpty()) },
+            habits = active.map { row(it.habit, byHabit[it.habit.id].orEmpty(), today, weekStart) },
             archived = archived.map { it.habit },
             repeating = tasks.filter { it.task.recurrence != null }.map { RepeatingTask(it.task.id, it.task.title) },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HabitsUiState())
 
-    private fun row(habit: HabitEntity, checkIns: List<HabitCheckInEntity>): HabitRow {
+    private fun row(habit: HabitEntity, checkIns: List<HabitCheckInEntity>, today: LocalDate, weekStart: DayOfWeek): HabitRow {
         val mpm = container.overrides.millisPerMinute
-        val today = container.time.today()
-        val weekStart = container.settings.settings.value.general.firstDayOfWeek()
         val done = HabitRules.doneDays(habit, checkIns, mpm)
         return HabitRow(
             habit = habit,
@@ -130,9 +133,9 @@ class HabitDetailViewModel(private val container: AppContainer, private val habi
         container.habits.observeHabit(habitId),
         container.habits.observeCheckIns(habitId),
         month,
-    ) { found: HabitWithReminders?, checkIns, shown ->
-        val today = container.time.today()
-        val weekStart = container.settings.settings.value.general.firstDayOfWeek()
+        container.todayFlow(),
+        container.settings.settings.map { it.general.firstDayOfWeek() }.distinctUntilChanged(),
+    ) { found: HabitWithReminders?, checkIns, shown, today, weekStart ->
         val habit = found?.habit ?: return@combine HabitDetailUiState(deleted = true, today = today)
         val mpm = container.overrides.millisPerMinute
         HabitDetailUiState(

@@ -7,7 +7,9 @@ import app.focustasks.core.AppContainer
 import app.focustasks.core.FeatureModule
 import app.focustasks.core.MoreEntry
 import app.focustasks.core.MoreGroup
+import app.focustasks.core.SystemEvent
 import app.focustasks.core.nav.UpdatesDest
+import app.focustasks.feature.strict.openOutside
 import java.io.File
 
 /** Finds, verifies and installs new releases from GitHub. */
@@ -34,6 +36,11 @@ class UpdateModule(private val container: AppContainer) : FeatureModule {
         val real = AndroidApkInstaller(container.context)
         object : ApkInstaller by real {
             override fun allowed(): Boolean = (BuildConfig.DEBUG && testInstallAllowed) || real.allowed()
+
+            override fun install(file: File): Boolean {
+                var opened = false
+                return container.strictModule.guard.openOutside { opened = real.install(file) } && opened
+            }
         }
     }
 
@@ -61,5 +68,10 @@ class UpdateModule(private val container: AppContainer) : FeatureModule {
     override suspend fun onAppStart() {
         UpdateWorker.schedule(container.context, container.settings.settings.value.update.autoCheck)
         updater.restore()
+    }
+
+    /** The backup may bring another choice for the daily check. */
+    override suspend fun onSystemEvent(event: SystemEvent) {
+        if (event == SystemEvent.DATA_RESTORED) UpdateWorker.schedule(container.context, container.settings.settings.value.update.autoCheck)
     }
 }

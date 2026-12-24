@@ -5,9 +5,13 @@ import app.focustasks.core.TimeSource
 import app.focustasks.data.db.AppDatabase
 import app.focustasks.data.db.FocusSessionEntity
 import app.focustasks.data.db.FocusTotals
+import app.focustasks.domain.reports.ReportCalendar
+import app.focustasks.domain.reports.ReportData
+import app.focustasks.domain.reports.dailyTotals
 import app.focustasks.domain.timer.FocusLink
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Focus records: written by the timer, corrected by hand, read by reports. */
 class SessionRepository(private val db: AppDatabase, private val time: TimeSource) {
@@ -18,11 +22,13 @@ class SessionRepository(private val db: AppDatabase, private val time: TimeSourc
     fun observeDays(from: LocalDate, toInclusive: LocalDate): Flow<List<FocusSessionEntity>> =
         dao.observeOverlapping(time.startOfDay(from), time.startOfDay(toInclusive.plusDays(1)))
 
-    /** Kept focus time and pomodoros started on these days. */
-    fun observeTotals(from: LocalDate, toInclusive: LocalDate): Flow<FocusTotals> =
-        dao.observeTotals(time.startOfDay(from), time.startOfDay(toInclusive.plusDays(1)))
+    /** Kept focus time and pomodoros. Like the reports: a session past the end of the day is shared between both, its pomodoro belongs to the first. */
+    fun observeTotals(from: LocalDate, toInclusive: LocalDate): Flow<FocusTotals> = observeDays(from, toInclusive).map { sessions ->
+        val calendar = ReportCalendar(time.zone(), time.dayStartMinutes())
+        val days = dailyTotals(ReportData(sessions), calendar).filterKeys { it in from..toInclusive }.values
+        FocusTotals(days.sumOf { it.focusedMillis }, days.sumOf { it.pomodoros })
+    }
 
-    fun observeAllTotals(): Flow<FocusTotals> = dao.observeTotals(0, Long.MAX_VALUE)
     fun observeRecent(limit: Int): Flow<List<FocusSessionEntity>> = dao.observeRecent(limit)
     fun observeByTask(taskId: Long): Flow<List<FocusSessionEntity>> = dao.observeByTask(taskId)
     fun observeSession(id: Long): Flow<FocusSessionEntity?> = dao.observe(id)

@@ -24,7 +24,7 @@ class StrictPhone(private val context: Context) {
     private val packages = shadowOf(context.packageManager)
     private val installed = mutableSetOf<String>()
 
-    fun install(packageName: String, label: String, action: String = Intent.ACTION_MAIN, category: String = Intent.CATEGORY_LAUNCHER, color: Int? = null) {
+    fun install(packageName: String, label: String, action: String = Intent.ACTION_MAIN, category: String = Intent.CATEGORY_LAUNCHER, color: Int? = null, mimeType: String? = null) {
         // Installing again would drop the first activity.
         if (packageName != context.packageName && installed.add(packageName)) {
             packages.installPackage(
@@ -45,6 +45,7 @@ class StrictPhone(private val context: Context) {
             IntentFilter(action).apply {
                 addCategory(category)
                 addCategory(Intent.CATEGORY_DEFAULT)
+                mimeType?.let(::addDataType)
             },
         )
         if (color != null) packages.setApplicationIcon(packageName, ColorDrawable(color))

@@ -149,6 +149,18 @@ class AndroidStrictWorldTest {
     }
 
     @Test
+    fun `the file picker and share sheet this app opens are essential`() {
+        phone.install("com.example.files", "Files", Intent.ACTION_OPEN_DOCUMENT, Intent.CATEGORY_OPENABLE, mimeType = "*/*")
+        phone.install("com.example.savefiles", "Save", Intent.ACTION_CREATE_DOCUMENT, Intent.CATEGORY_OPENABLE, mimeType = "*/*")
+        phone.install("com.example.share", "Share", Intent.ACTION_CHOOSER, Intent.CATEGORY_DEFAULT)
+        val essentials = world.essentials
+        listOf(
+            "com.example.files", "com.example.savefiles", "com.example.share",
+            "com.android.documentsui", "com.google.android.documentsui", "com.android.intentresolver",
+        ).forEach { assertTrue(it, it in essentials) }
+    }
+
+    @Test
     fun `essentials are not offered in the app list`() = runBlocking {
         phone.install("com.example.zoo", "zoo")
         phone.install("com.example.chat", "Chat", color = 0xFF00AA00.toInt())

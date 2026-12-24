@@ -43,7 +43,7 @@ class UpdateE2eTest : E2eTest() {
 
     override suspend fun prepare() {
         val updates = container.updateModule
-        updates.updater.reset()
+        container.settings.update { it.copy(update = it.update.copy(autoCheck = true)) }
         val real = AndroidApkInspector(context).installed()
         updates.testInstalled = real.copy(versionName = "0.0.1", versionCode = real.versionCode - 1)
         updates.testInstallAllowed = false

@@ -22,6 +22,8 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -46,6 +49,7 @@ import app.focustasks.core.ui.theme.ProjectColor
 import app.focustasks.core.ui.theme.tabularDigits
 
 /** Pick one of 2 to 5 short options: a connected button group. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <T> ChoiceGroup(
     options: List<T>,
@@ -54,6 +58,21 @@ fun <T> ChoiceGroup(
     modifier: Modifier = Modifier,
     label: @Composable (T) -> String,
 ) {
+    if (LocalDensity.current.fontScale > 1.3f) {
+        // Large text needs the words whole more than the buttons in one row.
+        FlowRow(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            options.forEach { option ->
+                ToggleButton(
+                    checked = option == selected,
+                    onCheckedChange = { onSelect(option) },
+                    shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.MinHeight),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    modifier = Modifier.semantics { role = Role.RadioButton },
+                ) { Text(label(option)) }
+            }
+        }
+        return
+    }
     Row(
         modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),

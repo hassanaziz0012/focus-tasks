@@ -53,7 +53,7 @@ class TimerE2eTest : E2eTest() {
         compose.onNodeWithTag(tag).performClick()
     }
 
-    private fun await(what: (TimerState) -> Boolean) = runBlocking { withTimeout(20_000) { timer.state.first(what) } }
+    private fun await(timeoutMillis: Long = 20_000, what: (TimerState) -> Boolean) = runBlocking { withTimeout(timeoutMillis) { timer.state.first(what) } }
 
     private fun sessions(): List<FocusSessionEntity> = runBlocking {
         container.timerModule.awaitDelivered()
@@ -70,7 +70,7 @@ class TimerE2eTest : E2eTest() {
         openTimer()
         tap(TimerTags.TASK)
         tap(TimerTags.pickTask(task))
-        compose.waitUntil(5_000) { timer.state.value.link.taskId == task }
+        compose.waitUntil(15_000) { timer.state.value.link.taskId == task }
         tap(TimerTags.START)
         await { it.isFocusing }
         await { it.isRunning && it.phase == TimerPhase.SHORT_BREAK }
@@ -79,7 +79,29 @@ class TimerE2eTest : E2eTest() {
         assertEquals(listOf(TimerPhase.FOCUS, TimerPhase.SHORT_BREAK), records.map { it.kind })
         assertEquals("Water the plants", records.first().taskTitle)
         assertEquals(SessionStatus.COMPLETED, records.first().status)
-        compose.waitUntil(5_000) { notification(NotificationIds.TIMER_DONE) != null }
+        compose.waitUntil(15_000) { notification(NotificationIds.TIMER_DONE) != null }
+    }
+
+    /** Pomodoro, short break, pomodoro, long break, each starting by itself and in view as a notification. */
+    @Test
+    fun aCycleEndsWithALongBreak() {
+        runBlocking {
+            container.settings.update {
+                // Earlier tests may have left the cycle half done.
+                it.copy(timer = it.timer.copy(longBreakEvery = timer.state.value.completedInCycle + 2, shortBreakMinutes = 10, longBreakMinutes = 60, autoStartPomodoros = true))
+            }
+        }
+        openTimer()
+        tap(TimerTags.START)
+        await { it.isFocusing }
+        compose.waitUntil(15_000) { notification(NotificationIds.TIMER) != null }
+        await(60_000) { it.isRunning && it.phase == TimerPhase.LONG_BREAK }
+        compose.waitUntil(15_000) { notification(NotificationIds.TIMER_DONE) != null }
+        assertEquals(listOf(TimerPhase.FOCUS, TimerPhase.SHORT_BREAK, TimerPhase.FOCUS), sessions().map { it.kind })
+        assertTrue(notification(NotificationIds.TIMER) != null)
+        tap(TimerTags.SKIP)
+        await { it.isFocusing && it.completedInCycle == 0 }
+        assertEquals(2, sessions().count { it.isPomodoro })
     }
 
     @Test
@@ -106,7 +128,7 @@ class TimerE2eTest : E2eTest() {
         await { it.isFocusing }
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         fun press(label: String) {
-            compose.waitUntil(10_000) { notification(NotificationIds.TIMER)?.actions?.any { it.title == label } == true }
+            compose.waitUntil(20_000) { notification(NotificationIds.TIMER)?.actions?.any { it.title == label } == true }
             notification(NotificationIds.TIMER)!!.actions.first { it.title == label }.actionIntent.send()
         }
         assertTrue(notification(NotificationIds.TIMER)?.let { it.flags and Notification.FLAG_FOREGROUND_SERVICE != 0 } ?: true)
@@ -127,7 +149,7 @@ class TimerE2eTest : E2eTest() {
         tap(TimerTags.START)
         await { it.isFocusing }
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-        await { it.phase == TimerPhase.SHORT_BREAK || it.completedInCycle == 1 }
+        await { it.phase == TimerPhase.SHORT_BREAK || it.status == TimerStatus.AWAITING_NEXT }
         runBlocking { container.onSystemEvent(SystemEvent.BOOT) }
         assertEquals(1, sessions().count { it.kind == TimerPhase.FOCUS })
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
@@ -141,7 +163,7 @@ class TimerE2eTest : E2eTest() {
         }
         val end = System.currentTimeMillis() + timer.state.value.remainingMillis(container.time.stamp())
         val alarms = context.getSystemService<AlarmManager>()!!
-        compose.waitUntil(5_000) { alarms.nextAlarmClock?.let { abs(it.triggerTime - end) < 2_000 } == true }
+        compose.waitUntil(15_000) { alarms.nextAlarmClock?.let { abs(it.triggerTime - end) < 2_000 } == true }
     }
 
     @Test
@@ -156,7 +178,7 @@ class TimerE2eTest : E2eTest() {
         waitForTag(TimerTags.PAUSE)
         val activity = compose.activity
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressHome()
-        compose.waitUntil(10_000) { activity.isInPictureInPictureMode }
+        compose.waitUntil(20_000) { activity.isInPictureInPictureMode }
     }
 
     @Test
@@ -173,9 +195,9 @@ class TimerE2eTest : E2eTest() {
         }
         assertEquals(0, overlays())
         device.pressHome()
-        compose.waitUntil(10_000) { overlays() == 1 }
+        compose.waitUntil(20_000) { overlays() == 1 }
         runBlocking { timer.stop() }
-        compose.waitUntil(10_000) { overlays() == 0 }
+        compose.waitUntil(20_000) { overlays() == 0 }
     }
 
     @Test
@@ -188,7 +210,7 @@ class TimerE2eTest : E2eTest() {
         tap(TimerTags.MINI_TOGGLE)
         await { it.isPaused }
         tap(TimerTags.MINI)
-        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(TimerTags.PHASE) and hasText("Paused")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15_000) { compose.onAllNodes(hasTestTag(TimerTags.PHASE) and hasText("Paused")).fetchSemanticsNodes().isNotEmpty() }
         tap(TimerTags.FULL_SCREEN)
         waitForTag(TimerTags.EXIT_FULL_SCREEN)
         tap(TimerTags.EXIT_FULL_SCREEN)

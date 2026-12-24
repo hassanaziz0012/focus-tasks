@@ -36,6 +36,8 @@ import app.focustasks.core.ui.components.SectionHeader
 import app.focustasks.data.settings.OptionalFeature
 
 object MoreTags {
+    const val LIST = "more_list"
+
     fun entry(dest: Dest): String = "more_${dest::class.simpleName}"
 }
 
@@ -69,7 +71,7 @@ fun MoreScreen(entries: List<MoreEntry>, onOpen: (Dest) -> Unit) {
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag(MoreTags.LIST),
         ) {
             items(groups, key = { it.first }) { (group, rows) ->
                 Column(Modifier.widthIn(max = ContentMaxWidth)) {

@@ -105,7 +105,7 @@ fun HabitsScreen(
             if (!empty) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
-                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.habit_new)) },
                     text = { Text(stringResource(R.string.habit_new)) },
                     modifier = Modifier.testTag(HabitTags.ADD),
                 )

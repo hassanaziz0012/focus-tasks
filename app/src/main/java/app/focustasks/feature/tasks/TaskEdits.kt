@@ -1,15 +1,9 @@
 package app.focustasks.feature.tasks
 
-import app.focustasks.core.AppContainer
 import app.focustasks.data.db.TaskWithDetails
 import app.focustasks.data.repo.TaskRepository
 import app.focustasks.domain.tasks.shiftReminders
 import java.time.LocalDate
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 
 suspend fun TaskRepository.getTasks(ids: Set<Long>): List<TaskWithDetails> = ids.mapNotNull { getTask(it) }
 
@@ -40,11 +34,3 @@ suspend fun TaskRepository.restoreFields(before: List<TaskWithDetails>) {
         setReminders(item.task.id, item.reminders.map { it.remindAt })
     }
 }
-
-/** The user's day, following midnight, the day start setting and clock changes while someone is looking. */
-fun AppContainer.todayFlow(): Flow<LocalDate> = flow {
-    while (true) {
-        emit(time.today())
-        delay(20_000)
-    }
-}.distinctUntilChanged().flowOn(dispatchers.default)

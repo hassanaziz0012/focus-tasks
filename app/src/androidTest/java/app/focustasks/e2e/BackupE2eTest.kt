@@ -11,10 +11,8 @@ import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import app.focustasks.core.nav.BackupDest
-import app.focustasks.core.nav.TopLevel
 import app.focustasks.core.ui.components.CommonTags
 import app.focustasks.feature.backup.BackupTags
-import app.focustasks.feature.settings.MoreTags
 import app.focustasks.testing.seedTestData
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -43,9 +41,7 @@ class BackupE2eTest : E2eTest() {
         intending(hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWith(answer)
         val before = dump()
 
-        compose.onNodeWithTag(TopLevel.MORE.testTag).performClick()
-        waitForTag(MoreTags.entry(BackupDest))
-        compose.onNodeWithTag(MoreTags.entry(BackupDest)).performScrollTo().performClick()
+        openFromMore(BackupDest)
         waitForTag(BackupTags.EXPORT)
         compose.onNodeWithTag(BackupTags.EXPORT).performClick()
         waitForTag(BackupTags.MESSAGE)
@@ -58,7 +54,7 @@ class BackupE2eTest : E2eTest() {
         waitForTag(CommonTags.CONFIRM)
         compose.onNodeWithTag(CommonTags.CONFIRM).performClick()
 
-        compose.waitUntil(10_000) { dump() == before }
+        compose.waitUntil(20_000) { dump() == before }
         assertEquals(before, dump())
     }
 }

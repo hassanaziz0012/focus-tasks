@@ -103,10 +103,16 @@ class StrictMonitor(
             .collectLatest { (session, rules) -> follow(session, rules) }
     }
 
+    @Volatile
+    private var excusedRun = ""
+
     override fun excuseLeaving() {
         leftWhileExcused = false
+        excusedRun = controller.state.value.runId
         excusedUntil = time.elapsedRealtime() + EXCUSE_MILLIS
     }
+
+    override val isLeavingExcused: Boolean get() = time.elapsedRealtime() < excusedUntil
 
     private suspend fun follow(session: Session, rules: StrictRules) {
         if (!StrictEngine.needsWatching(state, rules, signals(session, watching = false))) {
@@ -155,13 +161,15 @@ class StrictMonitor(
             foregroundApp = world.foregroundApp(),
             faceDown = world.faceDown(),
             interrupted = world.interrupted(),
-            leaveExcused = isExcused(visible),
+            leaveExcused = isExcused(visible, session.runId),
             canCover = world.canCover,
         )
     }
 
-    private fun isExcused(visible: Boolean): Boolean {
-        val excused = time.elapsedRealtime() < excusedUntil
+    private fun isExcused(visible: Boolean, runId: String): Boolean {
+        // Meant for something else: the user is in the app and has begun another session since.
+        if (visible && excusedRun != runId) excusedUntil = Long.MIN_VALUE
+        val excused = isLeavingExcused
         if (excused && !visible) leftWhileExcused = true
         if (excused && visible && leftWhileExcused) excusedUntil = Long.MIN_VALUE
         return excused

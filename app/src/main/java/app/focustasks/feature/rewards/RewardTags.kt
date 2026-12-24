@@ -14,6 +14,7 @@ object RewardTags {
     const val OPEN_SPECIES = "open_species"
     const val OPEN_LOG = "open_reward_log"
     const val OPEN_ACHIEVEMENTS = "open_achievements"
+    const val ENABLED = "garden_enabled"
     const val LOG = "reward_log"
     fun drop(entryId: Long) = "drop_$entryId"
     fun species(species: Species) = "species_${species.key}"

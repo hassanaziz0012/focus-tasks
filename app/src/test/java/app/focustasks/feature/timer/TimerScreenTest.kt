@@ -2,6 +2,7 @@ package app.focustasks.feature.timer
 
 import android.app.Activity
 import android.app.Application
+import android.graphics.Canvas
 import android.content.pm.PackageManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -26,6 +29,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import app.focustasks.core.nav.AmbientSoundDest
@@ -243,13 +247,14 @@ class TimerScreenTest : ScreenTest() {
         shadowOf(app).denyPermissions("android.permission.POST_NOTIFICATIONS")
         show { TimerRoute(navigator) }
         tap(TimerTags.START)
-        see("Show the timer in notifications")
-        assertFalse(state.isActive)
-        tap(CommonTags.DISMISS)
         assertTrue(state.isFocusing)
+        see("Notifications")
+        tap(CommonTags.DISMISS)
         runBlocking { timer.stop() }
         tap(TimerTags.START)
         assertTrue(state.isFocusing)
+        compose.waitForIdle()
+        compose.onNodeWithTag(CommonTags.DISMISS).assertDoesNotExist()
     }
 
     @Test
@@ -258,12 +263,24 @@ class TimerScreenTest : ScreenTest() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         show { TimerRoute(navigator) }
         tap(TimerTags.ALARM_WARNING)
-        see("Ring exactly on time")
+        see("Alarms and reminders")
         tap(CommonTags.CONFIRM)
         assertEquals("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", shadowOf(app).nextStartedActivity.action)
     }
 
     // Full screen, mini bar, windows
+
+    /** What picture-in-picture goes through on some phones. */
+    @Test
+    fun `no clock needs room`() {
+        ClockStyle.entries.forEach { style ->
+            listOf(0, 1, 30).forEach { size ->
+                show { TimerClock(style, running().reading(clock.stamp()), TimerPhase.FOCUS, Modifier.size(size.dp)) }
+                val view = (compose.onRoot().fetchSemanticsNode().root as ViewRootForTest).view
+                compose.runOnUiThread { view.draw(Canvas(createBitmap(view.width, view.height))) }
+            }
+        }
+    }
 
     @Test
     fun `the full screen clock hides its buttons`() {
@@ -372,7 +389,7 @@ class TimerScreenTest : ScreenTest() {
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false)
         show { TimerSettingsRoute(navigator) }
         compose.onNodeWithText("Floating").performScrollTo().performClick()
-        see("Show the timer over other apps")
+        see("Display over other apps")
         assertFalse(container.settings.settings.value.timer.floatingTimer)
         tap(CommonTags.DISMISS)
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)

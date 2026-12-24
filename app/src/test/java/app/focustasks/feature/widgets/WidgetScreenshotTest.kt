@@ -4,9 +4,10 @@ import android.app.Application
 import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.ComponentActivity
+import android.widget.CompoundButton
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
@@ -29,10 +30,12 @@ import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** Turns each widget into real views, at its sizes, in light and dark. */
 @OptIn(ExperimentalGlanceRemoteViewsApi::class)
@@ -75,6 +78,29 @@ class WidgetScreenshotTest {
                 target.performClick()
                 shadowOf(activity.mainLooper).idle()
                 assertEquals(DeepLink.QuickAdd(scope.key), DeepLink.from(shadowOf(context).nextStartedActivity))
+            }
+        }
+    }
+
+    /** Android 12 brought real checkboxes to widgets; Glance draws them on older versions. */
+    @Test
+    @Config(sdk = [29, 36])
+    fun theCheckboxSaysWhatItCompletes() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val views = runBlocking {
+                    GlanceRemoteViews().compose(activity, TasksWidget.MEDIUM) {
+                        TasksWidgetContent(TasksWidgetState(scope, null, day, tasks.take(1), 1), scrollable = false)
+                    }.remoteViews
+                }
+                val frame = FrameLayout(activity)
+                frame.addView(views.apply(activity, frame))
+                val found = arrayListOf<View>()
+                frame.findViewsWithText(found, "Complete Do the laundry", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+                assertEquals(1, found.size)
+                // The real checkbox sits inside what has the name; the drawn one is it.
+                val named = found.single()
+                assertTrue(named.hasOnClickListeners() || (named as ViewGroup).getChildAt(0) is CompoundButton)
             }
         }
     }

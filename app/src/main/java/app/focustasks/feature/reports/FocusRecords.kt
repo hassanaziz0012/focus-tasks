@@ -51,6 +51,7 @@ import app.focustasks.core.ui.components.SectionHeader
 import app.focustasks.core.ui.dayText
 import app.focustasks.core.ui.durationText
 import app.focustasks.core.ui.timeText
+import app.focustasks.core.todayFlow
 import app.focustasks.data.db.FocusSessionEntity
 import app.focustasks.data.db.SessionStatus
 import app.focustasks.domain.reports.counts
@@ -93,7 +94,8 @@ class FocusRecordsViewModel(private val container: AppContainer) : ViewModel() {
     val state: StateFlow<RecordsUiState> = combine(
         container.observeReportData(),
         container.settings.settings,
-    ) { data, settings ->
+        container.todayFlow(),
+    ) { data, settings, today ->
         val calendar = container.reportCalendar()
         val showAbandoned = settings.reports.showAbandoned
         fun minute(millis: Long) = calendar.localTime(millis).let { it.hour * 60 + it.minute }
@@ -114,7 +116,7 @@ class FocusRecordsViewModel(private val container: AppContainer) : ViewModel() {
             .sortedWith(compareByDescending<FocusSessionEntity> { it.startAt }.thenByDescending { it.id })
             .groupBy { calendar.dayOf(it.startAt) }
             .map { (day, sessions) -> RecordDay(day, sessions.filter { it.counts }.sumOf { it.focusedMillis }, sessions.map(::row)) }
-        RecordsUiState(container.time.today(), days, showAbandoned)
+        RecordsUiState(today, days, showAbandoned)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecordsUiState(container.time.today()))
 
     fun setShowAbandoned(show: Boolean) {

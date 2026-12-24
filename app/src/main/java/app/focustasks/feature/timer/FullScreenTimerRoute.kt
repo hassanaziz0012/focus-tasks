@@ -65,6 +65,7 @@ fun FullScreenTimerRoute(navigator: Navigator) {
         }
     }
 
+    AskForTimerNotifications(state.timer.isActive)
     TimerBackdrop(state.settings.background, Modifier.fillMaxSize()) {
         FullScreenTimerScreen(
             state = state,

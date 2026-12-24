@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="timer_title">Timer</string>
-    <string name="full_screen_timer_title">Focus</string>
     <string name="timer_settings_title">Timer settings</string>
     <string name="timer_settings_summary">Lengths, breaks and clock style</string>
     <string name="timer_phase_focus">Focus</string>
@@ -28,6 +27,7 @@
     <string name="timer_change_length">Change the length</string>
     <string name="timer_cycle_description">%1$d of %2$d pomodoros until the long break</string>
     <string name="timer_today">Today: %1$s · %2$d done</string>
+    <string name="timer_today_short">Today: %1$s</string>
     <string name="timer_today_none">Nothing yet today</string>
     <string name="timer_full_screen">Full screen</string>
     <string name="timer_exit_full_screen">Leave full screen</string>
@@ -64,20 +64,9 @@
     <string name="timer_mini_open">Open the timer</string>
     <string name="timer_mini_dismiss">Close</string>
     <string name="timer_floating_close">Hide the floating timer</string>
-    <string name="timer_notifications_title">Show the timer in notifications</string>
-    <string name="timer_notifications_why">You see the time left and can pause without opening the app. You also hear from us when a pomodoro or a break ends.</string>
-    <string name="timer_notifications_denied">Without it the timer still runs, but you only see it inside the app.</string>
     <string name="timer_alarms_banner">The timer may ring late. Tap to allow exact alarms.</string>
-    <string name="timer_alarms_title">Ring exactly on time</string>
-    <string name="timer_alarms_why">Android delays ordinary alarms while your phone sleeps. With exact alarms, a pomodoro ends to the second. On the next page, switch it on for Focus Tasks.</string>
-    <string name="timer_alarms_denied">Without it the timer is still right when you look at it, but the alarm can ring several minutes late.</string>
-    <string name="timer_overlay_title">Show the timer over other apps</string>
-    <string name="timer_overlay_why">A small timer floats above other apps while you focus. You can move it and close it. On the next page, switch it on for Focus Tasks.</string>
-    <string name="timer_overlay_denied">Without it you can still use picture-in-picture or the notification.</string>
     <string name="timer_settings_lengths">Lengths</string>
     <string name="timer_settings_pomodoro">Pomodoro</string>
-    <string name="timer_settings_short_break">Short break</string>
-    <string name="timer_settings_long_break">Long break</string>
     <string name="timer_settings_long_break_every">Long break after</string>
     <string name="timer_settings_pomodoros">%1$d pomodoros</string>
     <string name="timer_settings_flow">Breaks</string>

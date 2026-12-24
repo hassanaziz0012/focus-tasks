@@ -44,6 +44,8 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
@@ -166,6 +168,7 @@ private fun TaskRow(context: Context, state: TasksWidgetState, task: WidgetTask,
         ) {
             CheckBox(
                 checked = false,
+                modifier = GlanceModifier.semantics { contentDescription = context.getString(R.string.widget_complete, task.title) },
                 onCheckedChange = actionRunCallback<CompleteTaskAction>(actionParametersOf(TaskIdKey to task.id)),
                 colors = CheckboxDefaults.colors(
                     checkedColor = dayNight(context, GlanceTheme.colors.primary),

@@ -33,6 +33,7 @@
     <string name="widget_focused_today">Focused today</string>
     <string name="widget_no_focus">No focus yet this month</string>
     <string name="widget_this_month">This month: %1$s</string>
+    <string name="widget_complete">Complete %1$s</string>
     <string name="widget_goal_minutes">%1$d of %2$d min goal</string>
     <string name="widget_goal_pomodoros">%1$d of %2$d pomodoros</string>
     <string name="widget_goal_tasks">%1$d of %2$d tasks</string>

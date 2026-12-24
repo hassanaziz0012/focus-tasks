@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import app.focustasks.R
 import app.focustasks.core.appContainer
 import app.focustasks.core.nav.DeepLink
@@ -73,6 +74,7 @@ import app.focustasks.core.ui.theme.isDark
 import app.focustasks.core.ui.theme.tabularDigits
 import app.focustasks.domain.timer.TimerState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 object BlockTags {
@@ -92,6 +94,11 @@ class BlockActivity : ComponentActivity() {
         enableEdgeToEdge()
         blockedPackage = intent.getStringExtra(EXTRA_PACKAGE)
         val container = appContainer
+        // Not from the composition, which rests while the screen is off or another app is in front.
+        lifecycleScope.launch {
+            container.focusController.state.first { !it.isFocusing }
+            finishAndRemoveTask()
+        }
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             val timer by container.focusController.state.collectAsStateWithLifecycle()
@@ -100,7 +107,6 @@ class BlockActivity : ComponentActivity() {
                 val bars = SystemBarStyle.auto(0, 0) { dark }
                 enableEdgeToEdge(bars, bars)
             }
-            LaunchedEffect(timer.isFocusing) { if (!timer.isFocusing) finishAndRemoveTask() }
             val time by produceState(timeText(timer), timer) {
                 while (true) {
                     value = timeText(timer)

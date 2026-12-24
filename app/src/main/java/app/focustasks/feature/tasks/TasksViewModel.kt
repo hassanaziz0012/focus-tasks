@@ -2,6 +2,7 @@ package app.focustasks.feature.tasks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.focustasks.core.todayFlow
 import app.focustasks.core.AppContainer
 import app.focustasks.data.db.FolderEntity
 import app.focustasks.data.db.ProjectEntity
@@ -35,6 +36,8 @@ data class FolderItem(val folder: FolderEntity, val projects: List<ProjectItem> 
 data class TasksState(
     val today: LocalDate,
     val loading: Boolean = true,
+    /** Nothing was ever added, finished or focused on: show the way in. */
+    val newcomer: Boolean = false,
     val summary: ListSummary = ListSummary(),
     /** Today's first tasks. */
     val upNext: List<TaskWithDetails> = emptyList(),
@@ -55,7 +58,7 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
 
     private data class Lists(val projects: List<ProjectEntity>, val folders: List<FolderEntity>, val tags: List<TagWithCount>)
 
-    private data class Day(val today: LocalDate, val completed: Int, val focusedMillis: Long)
+    private data class Day(val today: LocalDate, val completed: Int, val focusedMillis: Long, val nothingYet: Boolean)
 
     private fun content(): Flow<TasksState> = combine(
         container.tasks.observe(TaskScope.Smart(SmartList.ALL)),
@@ -73,6 +76,7 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
         TasksState(
             today = day.today,
             loading = false,
+            newcomer = open.isEmpty() && day.nothingYet,
             summary = summarize(today, day.completed, day.focusedMillis, pomodoroMinutes),
             upNext = today.sortedWith(upNextOrder(day.today)).take(UP_NEXT),
             overdue = today.count { it.task.dueDate!!.isBefore(day.today) },
@@ -89,7 +93,9 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
     private fun day(today: LocalDate): Flow<Day> = combine(
         container.tasks.observeCompletedCount(container.time.startOfDay(today), container.time.startOfDay(today.plusDays(1))),
         container.sessions.observeTotals(today, today),
-    ) { completed, focus -> Day(today, completed, focus.focusedMillis) }
+        container.tasks.observeCompletedCount(0, Long.MAX_VALUE),
+        container.sessions.observeRecent(1),
+    ) { completed, focus, ever, records -> Day(today, completed, focus.focusedMillis, ever == 0 && records.isEmpty()) }
 
     companion object {
         const val UP_NEXT = 3

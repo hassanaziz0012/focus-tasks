@@ -45,13 +45,14 @@ class RewardsEngine(private val container: AppContainer) {
     val state by lazy { container.stores.create("rewards_state", RewardState.serializer(), RewardState()) }
 
     /** A focus phase was kept, whether it ran to its end or was finished early. */
-    suspend fun onFocusKept(key: String, focusedMillis: Long, fullPomodoro: Boolean, label: String, at: Long) {
+    suspend fun onFocusKept(key: String, focusedMillis: Long, fullPomodoro: Boolean, label: String, at: Long, startedAt: Long = at) {
         if (!enabled) return
         val points = RewardRules.focusPoints(focusedMillis, millisPerMinute, fullPomodoro)
         if (points == 0) return
         if (rewards.award("focus:$key", RewardKind.FOCUS, points, label, at)) {
             awardActivity(at)
-            checkGoal(time.dayOf(at))
+            // The session may have met the goal of the day it began on.
+            setOf(time.dayOf(startedAt), time.dayOf(at)).forEach { checkGoal(it) }
             checkAchievements()
         }
     }
@@ -71,8 +72,12 @@ class RewardsEngine(private val container: AppContainer) {
     }
 
     suspend fun onFocusStarted() {
-        if (state.data.first().witheredSpecies != null) state.update { RewardState() }
+        forgetWithered()
         if (enabled) ensurePlant()
+    }
+
+    suspend fun forgetWithered() {
+        if (state.data.first().witheredSpecies != null) state.update { RewardState() }
     }
 
     suspend fun onTaskCompleted(task: TaskEntity) {
@@ -202,7 +207,7 @@ class RewardsEngine(private val container: AppContainer) {
         container.sessions.observe(now - RECONCILE_MILLIS, now).first()
             .filter { !it.manual && it.runId != null && it.countsAsFocus() }
             .forEach { session ->
-                onFocusKept(session.runId!!, session.focusedMillis, session.isPomodoro, session.label(), session.endAt)
+                onFocusKept(session.runId!!, session.focusedMillis, session.isPomodoro, session.label(), session.endAt, session.startAt)
             }
     }
 

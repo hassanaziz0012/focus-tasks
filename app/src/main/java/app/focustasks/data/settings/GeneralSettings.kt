@@ -15,7 +15,6 @@ data class GeneralSettings(
     /** Minutes after midnight. Read it through `TimeSource`, which applies it to `today()`. */
     val dayStartMinutes: Int = 0,
     val hiddenFeatures: Set<OptionalFeature> = emptySet(),
-    val onboardingDone: Boolean = false,
 ) {
     fun firstDayOfWeek(locale: Locale = Locale.getDefault()): DayOfWeek =
         weekStart ?: WeekFields.of(locale).firstDayOfWeek

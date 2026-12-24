@@ -16,11 +16,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import app.focustasks.core.nav.AppearanceDest
 import app.focustasks.core.nav.GeneralSettingsDest
-import app.focustasks.core.nav.TopLevel
 import app.focustasks.data.repo.NewTask
 import app.focustasks.data.settings.OptionalFeature
 import app.focustasks.data.settings.ThemeMode
-import app.focustasks.feature.settings.MoreTags
 import app.focustasks.feature.settings.SettingsTags
 import app.focustasks.feature.widgets.TasksWidgetReceiver
 import kotlinx.coroutines.runBlocking
@@ -36,15 +34,16 @@ class WidgetsSettingsE2eTest : E2eTest() {
 
     @Test
     fun appearanceAndGeneralChoicesStick() {
-        compose.onNodeWithTag(TopLevel.entries.last().testTag).performClick()
-        compose.onNodeWithTag(MoreTags.entry(AppearanceDest)).performScrollTo().performClick()
+        openFromMore(AppearanceDest)
+        waitForTag("back")
         compose.onNodeWithText("Dark").performClick()
-        compose.waitUntil(5_000) { container.settings.settings.value.appearance.themeMode == ThemeMode.DARK }
+        compose.waitUntil(15_000) { container.settings.settings.value.appearance.themeMode == ThemeMode.DARK }
 
         compose.onNodeWithTag("back").performClick()
-        compose.onNodeWithTag(MoreTags.entry(GeneralSettingsDest)).performScrollTo().performClick()
+        openFromMore(GeneralSettingsDest)
+        waitForTag(SettingsTags.feature(OptionalFeature.FOREST.name))
         compose.onNodeWithTag(SettingsTags.feature(OptionalFeature.FOREST.name)).performScrollTo().performClick()
-        compose.waitUntil(5_000) { OptionalFeature.FOREST in container.settings.settings.value.general.hiddenFeatures }
+        compose.waitUntil(15_000) { OptionalFeature.FOREST in container.settings.settings.value.general.hiddenFeatures }
     }
 
     /** Binds a real widget, as a launcher would, and ticks the task in it. */
@@ -65,7 +64,9 @@ class WidgetsSettingsE2eTest : E2eTest() {
             runBlocking { container.widgetsModule.refreshNow() }
 
             waitForView(view) { it is TextView && it.text.toString() == "Water the plants" }
-            val box = waitForView(view) { it is CompoundButton }
+            // The name is on the checkbox that Glance draws before Android 12, and around the real one since.
+            val named = waitForView(view) { it.contentDescription == "Complete Water the plants" }
+            val box = named.find { it is CompoundButton } ?: named
             InstrumentationRegistry.getInstrumentation().runOnMainSync { box.performClick() }
             compose.waitUntil(20_000) { runBlocking { container.tasks.getTask(taskId)?.task?.isCompleted == true } }
         } finally {

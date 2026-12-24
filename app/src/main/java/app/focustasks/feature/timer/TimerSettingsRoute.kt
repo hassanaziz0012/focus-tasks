@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,7 +59,6 @@ import app.focustasks.core.ui.components.ContentMaxWidth
 import app.focustasks.core.ui.components.DurationPickerDialog
 import app.focustasks.core.ui.components.LinkRow
 import app.focustasks.core.ui.components.NumberStepper
-import app.focustasks.core.ui.components.PermissionExplainerSheet
 import app.focustasks.core.ui.components.RowGroup
 import app.focustasks.core.ui.components.RowPosition
 import app.focustasks.core.ui.components.SectionHeader
@@ -66,6 +66,7 @@ import app.focustasks.core.ui.components.SwitchRow
 import app.focustasks.data.settings.ClockStyle
 import app.focustasks.data.settings.TimerSettings
 import app.focustasks.domain.timer.TimerPhase
+import app.focustasks.feature.settings.rememberPermissionRequester
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -92,40 +93,21 @@ fun TimerSettingsRoute(navigator: Navigator) {
         container.appScope.launch { container.settings.update { it.copy(timer = change(it.timer)) } }
     }
 
-    var explainOverlay by rememberSaveable { mutableStateOf(false) }
-    var waitingForOverlay by rememberSaveable { mutableStateOf(false) }
-    LifecycleResumeEffect(Unit) {
-        if (waitingForOverlay && AppPermission.OVERLAY.isGranted(context)) {
-            waitingForOverlay = false
-            update { it.with(LeaveBehaviour.FLOATING) }
-        }
-        onPauseOrDispose {}
-    }
+    val permissions = rememberPermissionRequester()
 
     TimerSettingsScreen(
         settings = settings.timer,
         // Changes apply to what is stored by then, so two quick taps do not undo each other.
         onChange = { change ->
             val turnsOn = !settings.timer.floatingTimer && change(settings.timer).floatingTimer
-            if (turnsOn && !AppPermission.OVERLAY.isGranted(context)) explainOverlay = true else update(change)
+            if (turnsOn && !AppPermission.OVERLAY.isGranted(context)) {
+                permissions.request(listOf(AppPermission.OVERLAY)) { if (AppPermission.OVERLAY.isGranted(context)) update(change) }
+            } else {
+                update(change)
+            }
         },
         onBack = navigator::back,
     )
-
-    if (explainOverlay) {
-        PermissionExplainerSheet(
-            icon = R.drawable.ic_picture_in_picture_alt,
-            title = stringResource(R.string.timer_overlay_title),
-            why = stringResource(R.string.timer_overlay_why),
-            ifDenied = stringResource(R.string.timer_overlay_denied),
-            onContinue = {
-                explainOverlay = false
-                waitingForOverlay = true
-                context.open(AppPermission.OVERLAY.settingsIntent(context))
-            },
-            onDismiss = { explainOverlay = false },
-        )
-    }
 }
 
 private typealias Change = ((TimerSettings) -> TimerSettings) -> Unit
@@ -420,7 +402,7 @@ private fun Option(selected: Boolean, name: String, tag: String, onSelect: () ->
         Text(
             name,
             style = if (selected) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 4.dp),
         )
     }

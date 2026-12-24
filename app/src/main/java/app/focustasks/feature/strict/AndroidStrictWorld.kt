@@ -251,7 +251,11 @@ class EssentialApps(private val context: Context) {
         handlers(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)) +
         // Where permissions are taken back and apps are uninstalled.
         handlers(Intent(Settings.ACTION_SETTINGS)) +
-        handlers(Intent(AlarmClock.ACTION_SHOW_ALARMS))
+        handlers(Intent(AlarmClock.ACTION_SHOW_ALARMS)) +
+        // Our own backup files and shared reports go through these.
+        handlers(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")) +
+        handlers(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")) +
+        handlers(Intent(Intent.ACTION_CHOOSER))
 
     @Suppress("DEPRECATION")
     private fun handlers(intent: Intent): List<String> =
@@ -274,6 +278,9 @@ class EssentialApps(private val context: Context) {
             "com.google.android.permissioncontroller",
             "com.android.packageinstaller",
             "com.google.android.packageinstaller",
+            "com.android.documentsui",
+            "com.google.android.documentsui",
+            "com.android.intentresolver",
         )
     }
 }

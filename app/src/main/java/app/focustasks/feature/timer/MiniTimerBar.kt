@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -120,7 +121,8 @@ fun MiniTimer(
                 }
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(timer.headline), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    task?.let { Text(it.displayTitle, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    val lines = if (LocalDensity.current.fontScale > 1.3f) 2 else 1
+                    task?.let { Text(it.displayTitle, style = MaterialTheme.typography.bodyMedium, maxLines = lines, overflow = TextOverflow.Ellipsis) }
                 }
                 if (!timer.isActive) {
                     IconButton(onDismiss, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag(TimerTags.MINI_DISMISS)) {

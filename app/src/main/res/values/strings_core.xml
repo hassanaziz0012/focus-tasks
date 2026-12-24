@@ -27,8 +27,6 @@
     <string name="day_today">Today</string>
     <string name="day_tomorrow">Tomorrow</string>
     <string name="day_yesterday">Yesterday</string>
-    <string name="stub_title">Coming soon</string>
-    <string name="stub_text">This screen is still growing.</string>
     <string name="channel_timer">Running timer</string>
     <string name="channel_timer_description">The countdown while the timer runs</string>
     <string name="channel_timer_done">Timer finished</string>

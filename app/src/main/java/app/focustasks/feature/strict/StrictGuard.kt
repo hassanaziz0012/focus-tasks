@@ -1,5 +1,6 @@
 package app.focustasks.feature.strict
 
+import android.content.ActivityNotFoundException
 import app.focustasks.domain.strict.ViolationKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,9 +23,29 @@ interface StrictGuard {
      * leaving the app. Ends when the user is back, and after two minutes.
      */
     fun excuseLeaving()
+
+    val isLeavingExcused: Boolean
+}
+
+/**
+ * The one way to open another app's screen for the user. False when no app can show it. Strict mode still blocks whatever
+ * app the user goes on to from there.
+ */
+inline fun StrictGuard.openOutside(launch: () -> Unit): Boolean {
+    excuseLeaving()
+    return try {
+        launch()
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: IllegalArgumentException) {
+        // What Compose's UriHandler throws without a browser.
+        false
+    }
 }
 
 object NoStrictGuard : StrictGuard {
     override val status: StateFlow<StrictStatus> = MutableStateFlow(StrictStatus())
     override fun excuseLeaving() = Unit
+    override val isLeavingExcused = false
 }

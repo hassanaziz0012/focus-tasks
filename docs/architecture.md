@@ -96,7 +96,7 @@ keep it to the smallest possible edit and say so in your report.
 | Run at start, boot, app update, clock change | Override `onAppStart()` / `onSystemEvent()` in your module. `SystemEventReceiver` is the only boot receiver |
 | Add a row to the More tab | Add it to your module's `moreEntries` |
 | Open the app from a notification or widget | `DeepLink.Task(id).pendingIntent(context)` and friends |
-| Send the user to a system screen (settings, file picker, share sheet) | Call `container.strictModule.guard.excuseLeaving()` first, or strict mode takes it for leaving the app |
+| Send the user to another app (settings, file picker, share sheet, browser) | `container.strictModule.guard.openOutside { startActivity(...) }`, or strict mode takes it for leaving the app. False when no app can show it |
 | Post a notification | Channel from `Channels`, id from `NotificationIds`, small icon `R.drawable.ic_notification` |
 | Ask for special access | `AppPermission.X.isGranted / runtimePermission / settingsIntent`, after `PermissionExplainerSheet`. `rememberPermissionRequester()` (feature/settings) does all of it with the texts in `PermissionInfo.kt` |
 | Add a manifest component | Inside your `region feature/x` in `AndroidManifest.xml`. Permissions are already declared |
@@ -113,6 +113,9 @@ Shared UI is in `core/ui/components` (`AppScaffold`, `EmptyState`, `SectionHeade
 
 ## Data notes
 
+- "Today" on a screen comes from `container.todayFlow()`, which follows midnight and the day start setting. Focus time that crosses the
+  end of a day is shared between both days, its pomodoro counts for the first (`splitByDay`, `SessionRepository.observeTotals`). Habits
+  and points use whole sessions: habits the day it began, points the day it ended.
 - Task deletion is soft (`deletedAt`, purged after a day), so undo is `TaskRepository.restore`.
 - Completing a repeating task inserts the next occurrence; reopening removes it. The rules are in `domain/tasks/RecurrenceRule.kt`.
 - Focus sessions outlive their task and project: ids become null, the snapshot names and colour stay. `runId` is unique, so
@@ -134,6 +137,8 @@ Shared UI is in `core/ui/components` (`AppScaffold`, `EmptyState`, `SectionHeade
 - `seedTestData()` fills a container with believable data (also usable in end-to-end tests).
 - `androidTest/.../e2e/E2eTest`: base class for emulator tests. They run the real app through `TestApp` with a cleared database, timers
   where a minute lasts 200 ms, `TestApp.clock.use(...)` to fake dates, and the updater pointed at `http://127.0.0.1:8099`.
+- `integration/WholeAppTest` runs all real modules with the real timer in one container; add to it when features touch each other.
+  `integration/AccessibilityTest` visits every screen: names and sizes of what can be tapped, and no cut-off text at 200%. Add new screens to its list.
 - Robolectric runs on SDK 36.
 
 ## Building
