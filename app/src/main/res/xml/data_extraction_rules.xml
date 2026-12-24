@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. The running timer and updater state belong to one device, so they are not copied. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="database" path="focus-tasks.db" />
+        <include domain="database" path="focus-tasks.db-wal" />
+        <include domain="file" path="datastore/settings.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="focus-tasks.db" />
+        <include domain="database" path="focus-tasks.db-wal" />
+        <include domain="file" path="datastore/settings.json" />
+    </device-transfer>
+</data-extraction-rules>

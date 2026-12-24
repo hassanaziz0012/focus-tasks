@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marigold scheme: keep in step with Schemes.kt -->
+<resources>
+    <color name="window_background">#FFF8F4</color>
+    <color name="brand">#845400</color>
+</resources>

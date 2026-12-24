@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Everything is backed up except files we can create again. -->
+<full-backup-content>
+    <include domain="database" path="focus-tasks.db" />
+    <include domain="database" path="focus-tasks.db-wal" />
+    <include domain="file" path="datastore/settings.json" />
+</full-backup-content>

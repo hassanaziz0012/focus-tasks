@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forest_title">Forest</string>
+    <string name="species_title">Plants</string>
+    <string name="reward_log_title">Activity</string>
+    <string name="achievements_title">Achievements</string>
+    <string name="forest_summary">What your focus time has grown</string>
+</resources>
