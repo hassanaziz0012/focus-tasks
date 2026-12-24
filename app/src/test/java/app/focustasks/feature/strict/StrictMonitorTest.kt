@@ -192,6 +192,18 @@ class StrictMonitorTest {
     }
 
     @Test
+    fun `an unused excuse does not carry over to the next session`() = runTest {
+        strict(stay)
+        val guard = monitor()
+        guard.excuseLeaving()
+        controller.start(TimerPhase.FOCUS)
+        runCurrent()
+        change { visible = false }
+        pass(12_000)
+        assertFalse(controller.state.value.isActive)
+    }
+
+    @Test
     fun `a blocked app is covered within a second, breaks are free`() = runTest {
         strict(block)
         monitor()

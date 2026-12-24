@@ -64,7 +64,10 @@ class WidgetsSettingsE2eTest : E2eTest() {
             runBlocking { container.widgetsModule.refreshNow() }
 
             waitForView(view) { it is TextView && it.text.toString() == "Water the plants" }
-            val box = waitForView(view) { it is CompoundButton }
+            // Before Android 12 widgets cannot hold a real checkbox, so Glance draws one.
+            val drawn = context.resources.getIdentifier("checkBoxIcon", "id", context.packageName)
+            var box = waitForView(view) { it is CompoundButton || it.id == drawn }
+            while (!box.hasOnClickListeners()) box = box.parent as View
             InstrumentationRegistry.getInstrumentation().runOnMainSync { box.performClick() }
             compose.waitUntil(20_000) { runBlocking { container.tasks.getTask(taskId)?.task?.isCompleted == true } }
         } finally {
