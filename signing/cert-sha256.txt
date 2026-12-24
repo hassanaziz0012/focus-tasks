@@ -1,0 +1,2 @@
+# SHA-256 of the release signing certificate. Public. Every release must match it, or installed apps cannot update.
+42:A0:7A:2F:B2:B4:AE:9E:E8:D9:7D:AC:94:EE:9D:9D:12:DB:97:69:C2:26:82:EF:77:DB:75:D4:89:BF:28:66
