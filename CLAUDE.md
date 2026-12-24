@@ -60,20 +60,15 @@ GraphQL). The scripts and workflow are built around that; no tag is ever pushed 
 
 ## Signing
 
-Every release must be signed with the same key, or installed apps cannot update. The key is created once by the
-owner on their own machine, kept in their secrets vault, and never committed or printed:
+Every release must be signed with the same key, or installed apps cannot update. The key already exists: never
+create another. It is in the owner's `secrets` vault (never commit or print either item):
 
-```sh
-keytool -genkeypair -keystore focus-tasks.p12 -storetype PKCS12 -alias focustasks \
-  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Focus Tasks"
-base64 < focus-tasks.p12 | tr -d '\n' | gh secret set SIGNING_KEYSTORE_BASE64 -R hassanaziz0012/focus-tasks
-gh secret set SIGNING_STORE_PASSWORD -R hassanaziz0012/focus-tasks   # prompts
-gh secret set SIGNING_KEY_PASSWORD -R hassanaziz0012/focus-tasks     # same password for PKCS12
-gh secret set SIGNING_KEY_ALIAS -R hassanaziz0012/focus-tasks --body focustasks
-```
+- file `focus-tasks-release.p12`, alias `focustasks`
+- `FOCUS_TASKS_KEYSTORE_PASSWORD`, used for both the store and the key
 
-After the first release, commit the certificate fingerprint from the workflow's job summary as
-`signing/cert-sha256.txt`; later releases signed with another key then fail.
+GitHub Actions has them as `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD` and
+`SIGNING_KEY_ALIAS`. The release workflow refuses to publish unless the certificate matches the public
+fingerprint in `signing/cert-sha256.txt`.
 
 ## Maven Central 429s
 
